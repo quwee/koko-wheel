@@ -192,25 +192,21 @@ button,input,select{font:inherit;color:inherit}
   background:radial-gradient(ellipse at 50% 36%,rgba(255,253,249,.64),transparent 70%),
     linear-gradient(170deg,#eee6dc,transparent 66%,#fcf7f0);
 }
-.holiday-snow,.holiday-hat{display:none}
+.holiday-snow,.holiday-hat,.holiday-music{display:none}
 .holiday .holiday-snow{
-  display:block;position:fixed;inset:0;z-index:-1;overflow:hidden;pointer-events:none;
-  background-image:radial-gradient(circle at 14px 32px,var(--snow) 1px,transparent 2px),
-    radial-gradient(circle at 67px 86px,var(--snow) 1.5px,transparent 2.6px),
-    radial-gradient(circle at 100px 53px,var(--snow) 1px,transparent 2px);
-  background-size:119px 129px,173px 147px,209px 181px;
+  display:block;position:fixed;inset:0;width:100%;height:100%;z-index:2;pointer-events:none;
+  filter:drop-shadow(0 1px 1px rgba(89,67,51,.28));
 }
-.holiday-snow span{
-  position:absolute;left:var(--x);top:var(--y);color:var(--snow);
-  font:var(--size,22px)/1 "DejaVu Sans","Segoe UI Symbol",sans-serif;
-  text-shadow:0 1px 3px rgba(105,88,74,.2);
-  animation:snow-drift var(--duration,9s) ease-in-out infinite alternate;
-  animation-delay:var(--delay,0s);
+.holiday .holiday-music{
+  position:absolute;left:0;display:grid;place-items:center;width:44px;height:44px;
+  padding:0;border:1px solid var(--line);border-radius:50%;background:var(--card);
+  color:var(--ink-soft);cursor:pointer;
 }
-@keyframes snow-drift{
-  from{transform:translate(-6px,-10px) rotate(-12deg)}
-  to{transform:translate(8px,34px) rotate(18deg)}
+.holiday-music[aria-pressed="true"]{
+  color:var(--milk);background:var(--ink);
 }
+.holiday-music svg{width:19px;height:19px}
+.holiday-music[aria-pressed="true"] path:last-child{display:none}
 .holiday .logo .word{position:relative}
 .holiday .holiday-hat{
   display:block;position:absolute;left:-11px;top:-5px;width:23px;height:13px;
@@ -233,8 +229,7 @@ button,input,select{font:inherit;color:inherit}
   background:radial-gradient(ellipse at 50% 48%,rgba(194,154,95,.25),transparent 69%);
 }
 .tree-image{
-  position:absolute;inset:0;width:100%;height:100%;object-fit:contain;
-  filter:drop-shadow(0 14px 14px rgba(42,29,17,.26));
+  position:absolute;inset:0;width:100%;height:100%;pointer-events:none;
 }
 .holiday-sleigh{
   position:absolute;top:5%;right:0;width:37%;height:auto;
@@ -288,9 +283,6 @@ button,input,select{font:inherit;color:inherit}
       linear-gradient(160deg,#24201d,#191613 78%,#211c19);
   }
   .holiday-snow{opacity:.64}
-}
-@media (prefers-reduced-motion:reduce){
-  .holiday-snow span{animation:none}
 }
 .pointer{
   position:absolute;left:50%;top:-10px;transform:translateX(-50%);
@@ -443,22 +435,16 @@ input[type=radio]{width:20px;height:20px;accent-color:var(--gold-dk)}
 
 <!-- ============ MAIN ============ -->
 <section id="screen-main" class="screen active">
-  <div class="holiday-snow" aria-hidden="true">
-    <span style="--x:5%;--y:9%;--size:16px;--delay:-2s">❄</span>
-    <span style="--x:90%;--y:12%;--size:28px;--delay:-6s">❅</span>
-    <span style="--x:14%;--y:26%;--duration:12s;--delay:-5s">❅</span>
-    <span style="--x:84%;--y:30%;--size:15px;--delay:-7s">❄</span>
-    <span style="--x:3%;--y:42%;--size:27px;--delay:-4s">❄</span>
-    <span style="--x:91%;--y:48%;--duration:11s;--delay:-3s">❅</span>
-    <span style="--x:20%;--y:62%;--size:14px;--delay:-2s">❅</span>
-    <span style="--x:80%;--y:67%;--size:29px;--delay:-8s">❄</span>
-    <span style="--x:5%;--y:78%;--duration:13s;--delay:-3s">❅</span>
-    <span style="--x:89%;--y:83%;--size:17px;--delay:-6s">❄</span>
-    <span style="--x:29%;--y:88%;--size:28px;--delay:-4s">❄</span>
-    <span style="--x:69%;--y:89%;--size:15px;--delay:-8s">❅</span>
-  </div>
+  <canvas class="holiday-snow" id="holidaySnow" aria-hidden="true"></canvas>
+  <audio id="holidayAudio" src="holiday-music.mp3" loop preload="none"></audio>
   <div class="wrap">
     <div class="topbar">
+      <button type="button" class="holiday-music" id="holidayMusic" aria-label="Фоновая музыка" aria-pressed="false" title="Включить музыку">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M9 18V5l11-2v13M9 18a3 2 0 1 1-6 0 3 2 0 0 1 6 0ZM20 16a3 2 0 1 1-6 0 3 2 0 0 1 6 0Z"/>
+          <path d="m3 3 18 18"/>
+        </svg>
+      </button>
       <div>
         <div class="logo">
           <svg class="mark" aria-hidden="true"><use href="#koko-mark"/></svg>
@@ -496,7 +482,7 @@ input[type=radio]{width:20px;height:20px;accent-color:var(--gold-dk)}
 
         <div class="game" id="game-tree">
           <div class="tree-board">
-            <img class="tree-image" src="christmas-tree.webp" alt="" width="860" height="1075">
+            <canvas class="tree-image" id="holidayTree" width="720" height="900" aria-hidden="true"></canvas>
             <img class="holiday-sleigh" src="christmas-sleigh.webp" alt="" width="640" height="214" loading="lazy">
             <div class="cells" id="certificates"></div>
             <button type="button" class="result sq" id="treeResult">
@@ -1024,6 +1010,172 @@ function resetCells(g){
 }
 
 /* ---------- render: main ---------- */
+function drawHolidayTree(){
+  var canvas = $("holidayTree"), ctx = canvas.getContext("2d");
+  ctx.scale(2, 2);
+  var shadow = ctx.createRadialGradient(180, 422, 8, 180, 422, 166);
+  shadow.addColorStop(0, "#896a52aa");
+  shadow.addColorStop(1, "#896a5200");
+  ctx.save();
+  ctx.translate(0, 380);
+  ctx.scale(1, .1);
+  ctx.fillStyle = shadow;
+  ctx.fillRect(12, 255, 336, 334);
+  ctx.restore();
+
+  var trunk = ctx.createLinearGradient(164, 0, 194, 0);
+  trunk.addColorStop(0, "#472c25");
+  trunk.addColorStop(.5, "#976748");
+  trunk.addColorStop(1, "#4e3025");
+  ctx.fillStyle = trunk;
+  ctx.fillRect(165, 357, 29, 66);
+
+  var seed = 78;
+  function next(){
+    seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0;
+    return seed / 4294967296;
+  }
+  var tiers = [
+    [226, 406, 165], [169, 345, 144], [116, 283, 118],
+    [76, 224, 94], [51, 171, 69], [34, 124, 44]
+  ];
+  tiers.forEach(function(tier, index){
+    var top = tier[0], bottom = tier[1], width = tier[2];
+    // Неровные края ярусов задают силуэт ветвей и прячут опоры сертификатов.
+    var crown = new Path2D();
+    crown.moveTo(180, top);
+    crown.bezierCurveTo(180 - width*.32, top + 65, 180 - width*.73, bottom - 29, 180 - width, bottom - 11);
+    crown.quadraticCurveTo(180 - width*.81, bottom + 3, 180 - width*.63, bottom - 9);
+    crown.quadraticCurveTo(180 - width*.49, bottom + 7, 180 - width*.26, bottom - 4);
+    crown.quadraticCurveTo(180, bottom + 11, 180 + width*.31, bottom - 4);
+    crown.quadraticCurveTo(180 + width*.49, bottom + 5, 180 + width*.68, bottom - 11);
+    crown.quadraticCurveTo(180 + width*.84, bottom, 180 + width, bottom - 13);
+    crown.bezierCurveTo(180 + width*.63, bottom - 38, 180 + width*.2, top + 45, 180, top);
+    var color = ctx.createLinearGradient(180 - width, top + 16, 180 + width*.75, bottom);
+    color.addColorStop(0, "#719583");
+    color.addColorStop(.37, index % 2 ? "#365d4c" : "#426b55");
+    color.addColorStop(.78, "#173d32");
+    color.addColorStop(1, "#102a24");
+    ctx.save();
+    ctx.shadowColor = "#162b2670";
+    ctx.shadowBlur = 13;
+    ctx.shadowOffsetY = 7;
+    ctx.fillStyle = color;
+    ctx.fill(crown);
+    ctx.restore();
+    ctx.save();
+    ctx.clip(crown);
+    for(var i=0;i<180;i++){
+      var y = top + next()*(bottom - top);
+      var x = 180 + (next()-.5)*width*2;
+      var length = 4 + next()*15;
+      ctx.beginPath();
+      ctx.moveTo(x,y);
+      ctx.quadraticCurveTo(x + (x < 180 ? -length : length), y + 2, x + (x < 180 ? -length : length)*1.4, y + 7);
+      ctx.strokeStyle = i % 3 ? "#b8c8a6" : "#12372c";
+      ctx.globalAlpha = .13 + next()*.2;
+      ctx.stroke();
+    }
+    ctx.restore();
+
+    var reach = width*.74, wireY = bottom - 44;
+    ctx.strokeStyle = "#c59e648c";
+    ctx.lineWidth = .9;
+    ctx.beginPath();
+    ctx.moveTo(180 - reach, wireY + 8);
+    ctx.quadraticCurveTo(180, wireY + 52, 180 + reach, wireY);
+    ctx.stroke();
+    for(var lamp=0;lamp<=Math.round(width/13);lamp++){
+      var t = lamp/Math.round(width/13);
+      var lampX = 180 - reach + 2*reach*t;
+      var lampY = (1-t)*(1-t)*(wireY+8) + 2*(1-t)*t*(wireY+52) + t*t*wireY;
+      var glow = ctx.createRadialGradient(lampX,lampY,0,lampX,lampY,11);
+      glow.addColorStop(0, "#fff5c9");
+      glow.addColorStop(.2, "#ffd168dd");
+      glow.addColorStop(1, "#ffba5600");
+      ctx.fillStyle = glow;
+      ctx.fillRect(lampX-11,lampY-11,22,22);
+    }
+  });
+
+  var star = new Path2D("M180 5 Q176 22 158 27 Q175 31 180 50 Q185 31 202 27 Q184 22 180 5Z");
+  var gold = ctx.createLinearGradient(171, 10, 193, 45);
+  gold.addColorStop(0, "#fff5cc");
+  gold.addColorStop(.52, "#f7d492");
+  gold.addColorStop(1, "#b67b36");
+  ctx.shadowColor = "#efb661";
+  ctx.shadowBlur = 24;
+  ctx.fillStyle = gold;
+  ctx.fill(star);
+}
+
+var snow = $("holidaySnow"), snowContext = snow.getContext("2d");
+var reducedMotion = matchMedia("(prefers-reduced-motion: reduce)");
+var flakes = [], snowFrame = 0, lastSnowFrame = 0;
+var snowWidth, snowHeight;
+
+function drawSnow(time){
+  var elapsed = Math.min((time - lastSnowFrame)/1000, .05);
+  lastSnowFrame = time;
+  snowContext.clearRect(0, 0, snowWidth, snowHeight);
+  flakes.forEach(function(flake){
+    var x = flake.x + Math.sin(flake.y/55 + flake.phase)*22;
+    snowContext.globalAlpha = flake.opacity;
+    snowContext.beginPath();
+    snowContext.arc(x, flake.y, flake.radius, 0, 2*Math.PI);
+    snowContext.fill();
+    flake.y += flake.speed*elapsed;
+    if(flake.y > snowHeight + 5) flake.y = -5;
+  });
+  if(!reducedMotion.matches) snowFrame = requestAnimationFrame(drawSnow);
+}
+
+function updateSnow(){
+  cancelAnimationFrame(snowFrame);
+  if(!holidayVisible() || document.hidden) return;
+  snowWidth = snow.clientWidth;
+  snowHeight = snow.clientHeight;
+  var ratio = Math.min(window.devicePixelRatio || 1, 2);
+  snow.width = Math.round(snowWidth*ratio);
+  snow.height = Math.round(snowHeight*ratio);
+  snowContext.scale(ratio, ratio);
+  snowContext.fillStyle = getComputedStyle(snow).getPropertyValue("--snow");
+  var count = Math.min(250, Math.max(100, Math.round(snowWidth*snowHeight/5000)));
+  flakes = Array.from({length:count}, function(){
+    var depth = Math.random();
+    return {
+      x:Math.random()*snowWidth, y:Math.random()*snowHeight, phase:Math.random()*Math.PI*2,
+      radius:1+depth*2.9, speed:30+depth*100, opacity:.3+depth*.52
+    };
+  });
+  lastSnowFrame = performance.now();
+  drawSnow(lastSnowFrame);
+}
+
+var holidayAudio = $("holidayAudio"), holidayMusic = $("holidayMusic");
+var musicEnabled = false;
+holidayAudio.volume = .33;
+
+function holidayVisible(){
+  return state.game === "tree" && $("screen-main").classList.contains("active");
+}
+
+function updateHoliday(){
+  updateSnow();
+  if(musicEnabled && holidayVisible()){
+    holidayAudio.play().catch(function(error){
+      if(error.name !== "AbortError") musicEnabled = false;
+    });
+  } else {
+    holidayAudio.pause();
+  }
+}
+
+function renderMusicButton(){
+  holidayMusic.setAttribute("aria-pressed", String(!holidayAudio.paused));
+  holidayMusic.title = holidayAudio.paused ? "Включить музыку" : "Выключить музыку";
+}
+
 function setGame(g){
   state.game = g;
   save();
@@ -1036,6 +1188,7 @@ function setGame(g){
   for(var i=0;i<b.length;i++) b[i].classList.toggle("on", b[i].getAttribute("data-g") === g);
   $("prizeCol").style.display = g === "wheel" ? "" : "none";   // в ячейках призы не раскрываем
   if(g === "wheel") buildWheel();
+  updateHoliday();
 }
 
 function renderPrizeList(){
@@ -1191,9 +1344,19 @@ function showScreen(id){
   $("screen-staff").classList.toggle("active", id === "staff");
   window.scrollTo(0,0);
   if(id === "main" && state.game === "wheel") buildWheel();   // размер мог измениться, пока колесо было скрыто
+  updateHoliday();
 }
 
 /* ---------- events ---------- */
+holidayMusic.addEventListener("click", function(){
+  musicEnabled = holidayAudio.paused;
+  updateHoliday();
+});
+holidayAudio.addEventListener("play", renderMusicButton);
+holidayAudio.addEventListener("pause", renderMusicButton);
+document.addEventListener("visibilitychange", updateSnow);
+window.addEventListener("resize", updateSnow);
+reducedMotion.addEventListener("change", updateSnow);
 $("spinBtn").addEventListener("click", spin);
 $("result").addEventListener("click", hideResult);
 Object.keys(boards).forEach(function(g){
@@ -1251,6 +1414,7 @@ $("clearHistBtn").addEventListener("click", function(){
 });
 
 /* ---------- init ---------- */
+drawHolidayTree();
 renderPrizeList();
 Object.keys(boards).forEach(renderCells);
 setGame(state.game);
