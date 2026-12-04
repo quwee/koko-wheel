@@ -225,11 +225,13 @@ button,input,select{font:inherit;color:inherit}
   margin:16px auto 0;
 }
 .tree-board::before{
-  content:"";position:absolute;inset:8% -5% 0;z-index:-1;
-  background:radial-gradient(ellipse at 50% 48%,rgba(194,154,95,.25),transparent 69%);
+  content:"";position:absolute;inset:2% -17% 0;z-index:-1;pointer-events:none;
+  background:radial-gradient(ellipse 35% 7% at 50% 94%,rgba(81,58,42,.29),transparent),
+    radial-gradient(ellipse at 50% 50%,rgba(217,171,105,.27),transparent 68%);
 }
 .tree-image{
-  position:absolute;inset:0;width:100%;height:100%;pointer-events:none;
+  position:absolute;inset:0;width:100%;height:100%;object-fit:contain;pointer-events:none;
+  filter:drop-shadow(0 9px 11px rgba(34,27,20,.23));
 }
 .holiday-sleigh{
   position:absolute;top:5%;right:0;width:37%;height:auto;
@@ -436,7 +438,7 @@ input[type=radio]{width:20px;height:20px;accent-color:var(--gold-dk)}
 <!-- ============ MAIN ============ -->
 <section id="screen-main" class="screen active">
   <canvas class="holiday-snow" id="holidaySnow" aria-hidden="true"></canvas>
-  <audio id="holidayAudio" src="holiday-music.mp3" loop preload="none"></audio>
+  <audio id="holidayAudio" src="holiday-music.mp3?v=2" loop preload="none"></audio>
   <div class="wrap">
     <div class="topbar">
       <button type="button" class="holiday-music" id="holidayMusic" aria-label="Фоновая музыка" aria-pressed="false" title="Включить музыку">
@@ -482,7 +484,7 @@ input[type=radio]{width:20px;height:20px;accent-color:var(--gold-dk)}
 
         <div class="game" id="game-tree">
           <div class="tree-board">
-            <canvas class="tree-image" id="holidayTree" width="720" height="900" aria-hidden="true"></canvas>
+            <img class="tree-image" src="christmas-tree.webp?v=2" alt="" width="860" height="1075">
             <img class="holiday-sleigh" src="christmas-sleigh.webp" alt="" width="640" height="214" loading="lazy">
             <div class="cells" id="certificates"></div>
             <button type="button" class="result sq" id="treeResult">
@@ -1010,105 +1012,6 @@ function resetCells(g){
 }
 
 /* ---------- render: main ---------- */
-function drawHolidayTree(){
-  var canvas = $("holidayTree"), ctx = canvas.getContext("2d");
-  ctx.scale(2, 2);
-  var shadow = ctx.createRadialGradient(180, 422, 8, 180, 422, 166);
-  shadow.addColorStop(0, "#896a52aa");
-  shadow.addColorStop(1, "#896a5200");
-  ctx.save();
-  ctx.translate(0, 380);
-  ctx.scale(1, .1);
-  ctx.fillStyle = shadow;
-  ctx.fillRect(12, 255, 336, 334);
-  ctx.restore();
-
-  var trunk = ctx.createLinearGradient(164, 0, 194, 0);
-  trunk.addColorStop(0, "#472c25");
-  trunk.addColorStop(.5, "#976748");
-  trunk.addColorStop(1, "#4e3025");
-  ctx.fillStyle = trunk;
-  ctx.fillRect(165, 357, 29, 66);
-
-  var seed = 78;
-  function next(){
-    seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0;
-    return seed / 4294967296;
-  }
-  var tiers = [
-    [226, 406, 165], [169, 345, 144], [116, 283, 118],
-    [76, 224, 94], [51, 171, 69], [34, 124, 44]
-  ];
-  tiers.forEach(function(tier, index){
-    var top = tier[0], bottom = tier[1], width = tier[2];
-    // Неровные края ярусов задают силуэт ветвей и прячут опоры сертификатов.
-    var crown = new Path2D();
-    crown.moveTo(180, top);
-    crown.bezierCurveTo(180 - width*.32, top + 65, 180 - width*.73, bottom - 29, 180 - width, bottom - 11);
-    crown.quadraticCurveTo(180 - width*.81, bottom + 3, 180 - width*.63, bottom - 9);
-    crown.quadraticCurveTo(180 - width*.49, bottom + 7, 180 - width*.26, bottom - 4);
-    crown.quadraticCurveTo(180, bottom + 11, 180 + width*.31, bottom - 4);
-    crown.quadraticCurveTo(180 + width*.49, bottom + 5, 180 + width*.68, bottom - 11);
-    crown.quadraticCurveTo(180 + width*.84, bottom, 180 + width, bottom - 13);
-    crown.bezierCurveTo(180 + width*.63, bottom - 38, 180 + width*.2, top + 45, 180, top);
-    var color = ctx.createLinearGradient(180 - width, top + 16, 180 + width*.75, bottom);
-    color.addColorStop(0, "#719583");
-    color.addColorStop(.37, index % 2 ? "#365d4c" : "#426b55");
-    color.addColorStop(.78, "#173d32");
-    color.addColorStop(1, "#102a24");
-    ctx.save();
-    ctx.shadowColor = "#162b2670";
-    ctx.shadowBlur = 13;
-    ctx.shadowOffsetY = 7;
-    ctx.fillStyle = color;
-    ctx.fill(crown);
-    ctx.restore();
-    ctx.save();
-    ctx.clip(crown);
-    for(var i=0;i<180;i++){
-      var y = top + next()*(bottom - top);
-      var x = 180 + (next()-.5)*width*2;
-      var length = 4 + next()*15;
-      ctx.beginPath();
-      ctx.moveTo(x,y);
-      ctx.quadraticCurveTo(x + (x < 180 ? -length : length), y + 2, x + (x < 180 ? -length : length)*1.4, y + 7);
-      ctx.strokeStyle = i % 3 ? "#b8c8a6" : "#12372c";
-      ctx.globalAlpha = .13 + next()*.2;
-      ctx.stroke();
-    }
-    ctx.restore();
-
-    var reach = width*.74, wireY = bottom - 44;
-    ctx.strokeStyle = "#c59e648c";
-    ctx.lineWidth = .9;
-    ctx.beginPath();
-    ctx.moveTo(180 - reach, wireY + 8);
-    ctx.quadraticCurveTo(180, wireY + 52, 180 + reach, wireY);
-    ctx.stroke();
-    for(var lamp=0;lamp<=Math.round(width/13);lamp++){
-      var t = lamp/Math.round(width/13);
-      var lampX = 180 - reach + 2*reach*t;
-      var lampY = (1-t)*(1-t)*(wireY+8) + 2*(1-t)*t*(wireY+52) + t*t*wireY;
-      var glow = ctx.createRadialGradient(lampX,lampY,0,lampX,lampY,11);
-      glow.addColorStop(0, "#fff5c9");
-      glow.addColorStop(.2, "#ffd168dd");
-      glow.addColorStop(1, "#ffba5600");
-      ctx.fillStyle = glow;
-      ctx.fillRect(lampX-11,lampY-11,22,22);
-    }
-  });
-
-  var star = new Path2D("M180 5 Q176 22 158 27 Q175 31 180 50 Q185 31 202 27 Q184 22 180 5Z");
-  var gold = ctx.createLinearGradient(171, 10, 193, 45);
-  gold.addColorStop(0, "#fff5cc");
-  gold.addColorStop(.52, "#f7d492");
-  gold.addColorStop(1, "#b67b36");
-  ctx.shadowColor = "#efb661";
-  ctx.shadowBlur = 24;
-  ctx.fillStyle = gold;
-  ctx.fill(star);
-}
-
 var snow = $("holidaySnow"), snowContext = snow.getContext("2d");
 var reducedMotion = matchMedia("(prefers-reduced-motion: reduce)");
 var flakes = [], snowFrame = 0, lastSnowFrame = 0;
@@ -1414,7 +1317,6 @@ $("clearHistBtn").addEventListener("click", function(){
 });
 
 /* ---------- init ---------- */
-drawHolidayTree();
 renderPrizeList();
 Object.keys(boards).forEach(renderCells);
 setGame(state.game);
