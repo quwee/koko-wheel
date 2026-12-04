@@ -186,6 +186,44 @@ button,input,select{font:inherit;color:inherit}
 }
 
 /* ---------- новогодняя ёлка ---------- */
+.holiday{
+  --snow:#fffdfa;
+  position:relative;isolation:isolate;min-height:100vh;
+  background:radial-gradient(ellipse at 50% 36%,rgba(255,253,249,.64),transparent 70%),
+    linear-gradient(170deg,#eee6dc,transparent 66%,#fcf7f0);
+}
+.holiday-snow,.holiday-hat{display:none}
+.holiday .holiday-snow{
+  display:block;position:fixed;inset:0;z-index:-1;overflow:hidden;pointer-events:none;
+  background-image:radial-gradient(circle at 14px 32px,var(--snow) 1px,transparent 2px),
+    radial-gradient(circle at 67px 86px,var(--snow) 1.5px,transparent 2.6px),
+    radial-gradient(circle at 100px 53px,var(--snow) 1px,transparent 2px);
+  background-size:119px 129px,173px 147px,209px 181px;
+}
+.holiday-snow span{
+  position:absolute;left:var(--x);top:var(--y);color:var(--snow);
+  font:var(--size,22px)/1 "DejaVu Sans","Segoe UI Symbol",sans-serif;
+  text-shadow:0 1px 3px rgba(105,88,74,.2);
+  animation:snow-drift var(--duration,9s) ease-in-out infinite alternate;
+  animation-delay:var(--delay,0s);
+}
+@keyframes snow-drift{
+  from{transform:translate(-6px,-10px) rotate(-12deg)}
+  to{transform:translate(8px,34px) rotate(18deg)}
+}
+.holiday .logo .word{position:relative}
+.holiday .holiday-hat{
+  display:block;position:absolute;left:-11px;top:-5px;width:23px;height:13px;
+  transform:rotate(-24deg);border-radius:75% 60% 14% 18%;
+  background:linear-gradient(135deg,#be4057,#701a30);
+  box-shadow:0 1px 3px rgba(63,17,24,.3);pointer-events:none;
+}
+.holiday-hat::before,.holiday-hat::after{
+  content:"";position:absolute;background:linear-gradient(#fffdfa,#eadcca);
+  box-shadow:0 1px 2px rgba(59,35,22,.22);
+}
+.holiday-hat::before{inset:auto -2px -2px 1px;height:5px;border-radius:5px}
+.holiday-hat::after{left:-5px;top:4px;width:7px;height:7px;border-radius:50%}
 .tree-board{
   position:relative;isolation:isolate;width:min(100%,360px);aspect-ratio:4/5;
   margin:16px auto 0;
@@ -197,6 +235,11 @@ button,input,select{font:inherit;color:inherit}
 .tree-image{
   position:absolute;inset:0;width:100%;height:100%;object-fit:contain;
   filter:drop-shadow(0 14px 14px rgba(42,29,17,.26));
+}
+.holiday-sleigh{
+  position:absolute;top:5%;right:0;width:37%;height:auto;
+  transform:rotate(-9deg);pointer-events:none;
+  filter:drop-shadow(0 3px 4px rgba(95,62,33,.19));
 }
 .tree-board .cells{display:block;position:absolute;inset:0;padding:0;background:none}
 .tree-board .cell{
@@ -235,6 +278,20 @@ button,input,select{font:inherit;color:inherit}
 .tree-board .result .cap,.tree-board .result .prize,.tree-board .result .hint{color:#fff1d5}
 .tree-board .result .prize,.tree-board .result .hint{display:block}
 #game-tree .spin{max-width:360px;margin:12px auto 0}
+@media (min-width:640px) and (min-height:561px){
+  .holiday-sleigh{top:3%;right:-23%;width:53%}
+}
+@media (prefers-color-scheme:dark){
+  .holiday{
+    --snow:#ece1ce;
+    background:radial-gradient(ellipse at 50% 40%,rgba(149,116,71,.12),transparent 64%),
+      linear-gradient(160deg,#24201d,#191613 78%,#211c19);
+  }
+  .holiday-snow{opacity:.64}
+}
+@media (prefers-reduced-motion:reduce){
+  .holiday-snow span{animation:none}
+}
 .pointer{
   position:absolute;left:50%;top:-10px;transform:translateX(-50%);
   width:0;height:0;z-index:3;
@@ -386,12 +443,26 @@ input[type=radio]{width:20px;height:20px;accent-color:var(--gold-dk)}
 
 <!-- ============ MAIN ============ -->
 <section id="screen-main" class="screen active">
+  <div class="holiday-snow" aria-hidden="true">
+    <span style="--x:5%;--y:9%;--size:16px;--delay:-2s">❄</span>
+    <span style="--x:90%;--y:12%;--size:28px;--delay:-6s">❅</span>
+    <span style="--x:14%;--y:26%;--duration:12s;--delay:-5s">❅</span>
+    <span style="--x:84%;--y:30%;--size:15px;--delay:-7s">❄</span>
+    <span style="--x:3%;--y:42%;--size:27px;--delay:-4s">❄</span>
+    <span style="--x:91%;--y:48%;--duration:11s;--delay:-3s">❅</span>
+    <span style="--x:20%;--y:62%;--size:14px;--delay:-2s">❅</span>
+    <span style="--x:80%;--y:67%;--size:29px;--delay:-8s">❄</span>
+    <span style="--x:5%;--y:78%;--duration:13s;--delay:-3s">❅</span>
+    <span style="--x:89%;--y:83%;--size:17px;--delay:-6s">❄</span>
+    <span style="--x:29%;--y:88%;--size:28px;--delay:-4s">❄</span>
+    <span style="--x:69%;--y:89%;--size:15px;--delay:-8s">❅</span>
+  </div>
   <div class="wrap">
     <div class="topbar">
       <div>
         <div class="logo">
           <svg class="mark" aria-hidden="true"><use href="#koko-mark"/></svg>
-          <span class="word">KOKO</span>
+          <span class="word">KOKO<span class="holiday-hat" aria-hidden="true"></span></span>
         </div>
         <span class="sub">” ÖZIŃDI SÜI ”</span>
       </div>
@@ -426,6 +497,7 @@ input[type=radio]{width:20px;height:20px;accent-color:var(--gold-dk)}
         <div class="game" id="game-tree">
           <div class="tree-board">
             <img class="tree-image" src="christmas-tree.webp" alt="" width="860" height="1075">
+            <img class="holiday-sleigh" src="christmas-sleigh.webp" alt="" width="640" height="214" loading="lazy">
             <div class="cells" id="certificates"></div>
             <button type="button" class="result sq" id="treeResult">
               <span>
@@ -959,6 +1031,7 @@ function setGame(g){
     $("game-" + key).classList.toggle("active", g === key);
   });
   $("mainCols").classList.toggle("tree-layout", g === "tree");
+  $("screen-main").classList.toggle("holiday", g === "tree");
   var b = $("gameTabs").getElementsByTagName("button");
   for(var i=0;i<b.length;i++) b[i].classList.toggle("on", b[i].getAttribute("data-g") === g);
   $("prizeCol").style.display = g === "wheel" ? "" : "none";   // в ячейках призы не раскрываем
