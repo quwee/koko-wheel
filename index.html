@@ -95,7 +95,7 @@ button,input,select{font:inherit;color:inherit}
 .topbar{display:flex;align-items:center;justify-content:center;position:relative;min-height:44px}
 .logo{display:flex;align-items:center;justify-content:center;gap:10px}
 .logo .mark{width:26px;height:26px}
-#koko-mark path{fill:var(--brand)}
+#koko-mark path{fill:var(--mark-fill,var(--brand))}
 .logo .word{font-family:var(--font);font-size:28px;font-weight:800;letter-spacing:.16em;color:var(--brand)}
 .sub{display:block;color:var(--brand);text-align:center;margin-top:4px;font-size:11px;font-weight:600;letter-spacing:.34em;opacity:.7}
 .staff-btn{
@@ -107,13 +107,14 @@ button,input,select{font:inherit;color:inherit}
 
 /* переключатель игр / вкладок настроек */
 .tabs{
-  display:flex;gap:4px;margin:18px auto 0;padding:4px;max-width:320px;
+  display:flex;gap:4px;margin:18px auto 0;padding:4px;max-width:390px;
   border-radius:999px;background:var(--card);border:1px solid var(--line);
   box-shadow:0 6px 16px rgba(120,95,65,.1);
 }
 .tabs button{
-  flex:1;border:0;background:transparent;border-radius:999px;padding:10px 12px;cursor:pointer;
-  font-size:13px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:var(--ink-soft);
+  flex:1;min-width:0;border:0;background:transparent;border-radius:999px;padding:10px 6px;cursor:pointer;
+  font-size:clamp(11px,3.4vw,13px);font-weight:700;letter-spacing:.09em;text-transform:uppercase;color:var(--ink-soft);
+  white-space:nowrap;
   transition:background .25s, color .25s, box-shadow .25s;
 }
 .tabs button.on{
@@ -183,6 +184,57 @@ button,input,select{font:inherit;color:inherit}
   margin:18px 0 0;text-align:center;
   font-size:13px;font-weight:700;letter-spacing:.2em;text-transform:uppercase;color:var(--ink-soft);
 }
+
+/* ---------- новогодняя ёлка ---------- */
+.tree-board{
+  position:relative;isolation:isolate;width:min(100%,360px);aspect-ratio:4/5;
+  margin:16px auto 0;
+}
+.tree-board::before{
+  content:"";position:absolute;inset:8% -5% 0;z-index:-1;
+  background:radial-gradient(ellipse at 50% 48%,rgba(194,154,95,.25),transparent 69%);
+}
+.tree-image{
+  position:absolute;inset:0;width:100%;height:100%;object-fit:contain;
+  filter:drop-shadow(0 14px 14px rgba(42,29,17,.26));
+}
+.tree-board .cells{display:block;position:absolute;inset:0;padding:0;background:none}
+.tree-board .cell{
+  position:absolute;left:var(--x);top:var(--y);margin-left:-11.5%;
+  width:23%;height:11.5%;min-height:40px;
+}
+.tree-board .cell::before{
+  content:"";position:absolute;left:50%;bottom:100%;height:24%;width:10%;
+  transform:translateX(-50%);border:1px solid #e8bf7e;border-radius:55% 55% 0 0;
+  box-shadow:0 1px 5px rgba(32,17,9,.5);
+}
+.tree-board .in{transform:rotate(var(--tilt));transform-origin:50% 0}
+.tree-board .cell.hl .in,.tree-board .cell:not(:disabled):hover .in{transform:rotate(0deg) scale(1.08)}
+.tree-board .cell.open .in{transform:rotateY(180deg) scale(1.12)}
+.tree-board .face{border-radius:7px}
+.tree-board .front{
+  flex-direction:column;gap:3px;color:#fff1d5;
+  background:linear-gradient(150deg,#a43b50,#731c33 48%,#4e1023);
+  border:1px solid #e6bc85;
+  box-shadow:0 4px 10px rgba(35,9,11,.55);
+}
+.tree-board .front::before{
+  content:"";position:absolute;inset:3px;border:1px solid rgba(237,198,146,.42);
+  border-radius:4px;pointer-events:none;
+}
+.tree-board .cell.hl .front,.tree-board .cell:focus-visible .front{
+  box-shadow:0 0 0 2px #ffdea9,0 0 18px #ffda8f;
+}
+.tree-board .front svg{width:17px;height:17px;--mark-fill:#f6d49d}
+.certificate-label{font-size:clamp(7px,2.15vw,10px);line-height:1;font-weight:700}
+.tree-board .reveal{color:#fff1d5;background:linear-gradient(145deg,#9a3046,#551025);font-size:12px}
+.tree-board .result{
+  inset:25% 4% auto;min-height:42%;width:92%;border:1px solid #d2a775;
+  background:linear-gradient(145deg,#78283e,#4d1025);box-shadow:var(--shadow);
+}
+.tree-board .result .cap,.tree-board .result .prize,.tree-board .result .hint{color:#fff1d5}
+.tree-board .result .prize,.tree-board .result .hint{display:block}
+#game-tree .spin{max-width:360px;margin:12px auto 0}
 .pointer{
   position:absolute;left:50%;top:-10px;transform:translateX(-50%);
   width:0;height:0;z-index:3;
@@ -315,6 +367,9 @@ input[type=radio]{width:20px;height:20px;accent-color:var(--gold-dk)}
   .tabs{margin-top:8px}
   .board{--wsize:min(44vw,calc(100vh - 150px),340px)}
   .main-cols .card{margin-top:0}
+  .main-cols.tree-layout>.col-a{width:min(100%,580px)}
+  #game-tree.active{display:grid;grid-template-columns:min(47vw,300px) 1fr;align-items:center;gap:16px}
+  .tree-board{margin-top:8px}
 }
 </style>
 </head>
@@ -348,9 +403,10 @@ input[type=radio]{width:20px;height:20px;accent-color:var(--gold-dk)}
     <div class="tabs" id="gameTabs">
       <button type="button" data-g="wheel">Колесо</button>
       <button type="button" data-g="slots">Ячейки</button>
+      <button type="button" data-g="tree">Новый год</button>
     </div>
 
-    <div class="main-cols">
+    <div class="main-cols" id="mainCols">
       <div class="col-a">
         <div class="game" id="game-slots">
           <div class="board">
@@ -365,6 +421,24 @@ input[type=radio]{width:20px;height:20px;accent-color:var(--gold-dk)}
           </div>
           <p class="pick-hint">Выберите ячейку</p>
           <button class="spin" id="pickBtn" style="margin-top:12px">Выбрать наугад</button>
+        </div>
+
+        <div class="game" id="game-tree">
+          <div class="tree-board">
+            <img class="tree-image" src="christmas-tree.webp" alt="" width="860" height="1075">
+            <div class="cells" id="certificates"></div>
+            <button type="button" class="result sq" id="treeResult">
+              <span>
+                <span class="cap">Вы выиграли</span>
+                <span class="prize" id="treePrize"></span>
+                <span class="hint">нажмите, чтобы сыграть снова</span>
+              </span>
+            </button>
+          </div>
+          <div>
+            <p class="pick-hint">Выберите сертификат</p>
+            <button type="button" class="spin" id="treePickBtn">Выбрать наугад</button>
+          </div>
         </div>
 
         <div class="game" id="game-wheel">
@@ -409,9 +483,10 @@ input[type=radio]{width:20px;height:20px;accent-color:var(--gold-dk)}
     <div class="tabs" id="staffTabs">
       <button type="button" data-s="wheel">Колесо</button>
       <button type="button" data-s="slots">Ячейки</button>
+      <button type="button" data-s="tree">Новый год</button>
     </div>
 
-    <div class="pane" id="staff-slots">
+    <div class="pane" id="staff-cards">
     <div class="card">
       <h2>Режим определения результата</h2>
       <div class="row"><label><input type="radio" name="slotMode" value="random"> Рандом</label></div>
@@ -420,13 +495,13 @@ input[type=radio]{width:20px;height:20px;accent-color:var(--gold-dk)}
 
     <div class="card">
       <h2>Вероятности (веса)</h2>
-      <p class="muted">Действуют и при выборе ячейки пальцем, и при «Выбрать наугад». Значения — относительные веса, проценты пересчитываются сами.</p>
+      <p class="muted">Действуют при ручном и случайном выборе. Значения — относительные веса, проценты пересчитываются сами.</p>
       <div id="slotWeightRows"></div>
     </div>
 
     <div class="card">
       <h2>Гарантированный результат</h2>
-      <p class="muted">Номер приза из списка ниже. Выпадет в одной следующей игре, какую бы ячейку ни выбрали, затем режим вернётся в «Рандом».</p>
+      <p class="muted">Приз под выбранным номером выпадет в следующей игре, затем режим вернётся в «Рандом».</p>
       <div class="grid" id="slotGuarGrid"></div>
     </div>
 
@@ -501,22 +576,36 @@ var DEFAULT_WEIGHTS = [15,18,10,10,0,0,0,0,80,34];
 var DEFAULT_SLOT_PRIZES = ["Toun28 мыло","Biodance маска","100$","Скидка 5%","Скидка 10%",
                           "Бесплатная диагностика","Секретный бокс","Toun28 масло для тела","Toun28 эссенция"];
 
+function cardDefaults(source){
+  return {
+    prizes: source.prizes.slice(),
+    weights: source.weights.slice(),
+    mode: "random",
+    guaranteed: 1
+  };
+}
+
 function defaults(){
+  var cards = {prizes: DEFAULT_SLOT_PRIZES,
+               weights: DEFAULT_SLOT_PRIZES.map(function(p){ return p === "100$" ? 0 : 1; })};
   return {
     prizes: DEFAULT_PRIZES.slice(),
     weights: DEFAULT_WEIGHTS.slice(),
     mode: "random",
     guaranteed: 1,
     game: "wheel",
-    slots: {         // те же поля, что у колеса, только на 9 призов
-      prizes: DEFAULT_SLOT_PRIZES.slice(),
-      weights: DEFAULT_SLOT_PRIZES.map(function(p){ return p === "100$" ? 0 : 1; }),
-      mode: "random",
-      guaranteed: 1
-    },
-    history: []      // [{prize:"...", game:"wheel"|"slots"}] — снимок текста на момент выигрыша
+    slots: cardDefaults(cards),
+    tree: cardDefaults(cards),
+    history: []      // снимки названий призов на момент выигрыша
   };
 }
+
+var GAMES = {
+  wheel: {name:"колеса", total:"Всего прокруток"},
+  slots: {name:"ячеек", total:"Всего открытых ячеек"},
+  tree: {name:"новогодней игры", total:"Всего открытых сертификатов"}
+};
+function isGame(g){ return typeof g === "string" && Object.prototype.hasOwnProperty.call(GAMES, g); }
 
 /* ---------- storage ---------- */
 var storageOk = (function(){
@@ -536,11 +625,13 @@ function load(){
 
   loadGame(s, p);
   if(p.slots && typeof p.slots === "object") loadGame(s.slots, p.slots);
-  if(p.game === "wheel" || p.game === "slots") s.game = p.game;
+  s.tree = cardDefaults(s.slots);
+  if(p.tree && typeof p.tree === "object") loadGame(s.tree, p.tree);
+  if(isGame(p.game)) s.game = p.game;
   if(Array.isArray(p.history))
     s.history = p.history
       .filter(function(h){ return h && typeof h.prize === "string"; })
-      .map(function(h){ return {prize: h.prize, game: h.game === "slots" ? "slots" : "wheel"}; });
+      .map(function(h){ return {prize: h.prize, game: isGame(h.game) ? h.game : "wheel"}; });
   return s;
 }
 
@@ -568,12 +659,11 @@ var state = load();
 
 /* ---------- helpers ---------- */
 function $(id){ return document.getElementById(id); }
-// cfg("wheel") — сам state (поля колеса исторически лежат в корне), cfg("slots") — state.slots
-function cfg(g){ return g === "wheel" ? state : state.slots; }
-var IDS = {
-  wheel: {mode:"mode",     weights:"weightRows",     guar:"guarGrid",     prizes:"prizeRows"},
-  slots: {mode:"slotMode", weights:"slotWeightRows", guar:"slotGuarGrid", prizes:"slotPrizeRows"}
-};
+// Поля колеса исторически лежат в корне state.
+function cfg(g){ return g === "wheel" ? state : state[g]; }
+var WHEEL_FIELDS = {mode:"mode", weights:"weightRows", guar:"guarGrid", prizes:"prizeRows"};
+var CARD_FIELDS = {mode:"slotMode", weights:"slotWeightRows", guar:"slotGuarGrid", prizes:"slotPrizeRows"};
+function fields(g){ return g === "wheel" ? WHEEL_FIELDS : CARD_FIELDS; }
 function prizeText(o, i){
   var t = (o.prizes[i] || "").trim();
   return t || ("Приз " + (i+1));
@@ -595,7 +685,10 @@ function pickWeighted(o, skip){
 function drawPrize(g, skip){
   var o = cfg(g);
   var idx = (o.mode === "guaranteed") ? (o.guaranteed - 1) : pickWeighted(o, skip);
-  if(o.mode === "guaranteed"){ o.mode = "random"; renderMode(g); save(); }
+  if(o.mode === "guaranteed"){
+    o.mode = "random";
+    if(g === "wheel") save();
+  }
   return idx;
 }
 function lockUi(on){
@@ -733,15 +826,22 @@ function showResult(text){
 }
 function hideResult(){ $("result").classList.remove("show"); }
 
-/* ---------- 9 ячеек ---------- */
-// Приз не привязан к ячейке заранее: он разыгрывается по весам в момент выбора.
-// Поэтому одна и та же ячейка в разных играх даёт разные призы, а перемешивание
-// после игры показывает это визуально.
-var revealing = false;
-var last = {cell: -1, prize: -1};   // повторный выбор той же ячейки не даёт тот же приз подряд
+/* ---------- игры с открытием карточек ---------- */
+var boards = {
+  slots: {box:$("cells"), pick:$("pickBtn"), result:$("slotResult"), prize:$("slotPrize"),
+          label:"Ячейка", lastCell:-1, lastPrize:-1},
+  tree: {box:$("certificates"), pick:$("treePickBtn"), result:$("treeResult"), prize:$("treePrize"),
+         label:"Сертификат", lastCell:-1, lastPrize:-1}
+};
+var certificatePositions = [
+  [50,23,4],
+  [37,39,-9], [64,40,8],
+  [24,58,-8], [50,56,5], [76,59,10],
+  [20,80,-10], [49,77,-4], [80,81,7]
+];
 
-function renderCells(){
-  var box = $("cells");
+function renderCells(g){
+  var board = boards[g], box = board.box;
   box.innerHTML = "";
   box.className = "cells";
   for(var k=0;k<CELLS;k++){
@@ -753,56 +853,72 @@ function renderCells(){
       b.style.setProperty("--dx", (1 - k%3)*108 + "%");
       b.style.setProperty("--dy", (1 - Math.floor(k/3))*108 + "%");
       b.style.setProperty("--rot", Math.round(Math.random()*30 - 15) + "deg");
-      b.setAttribute("aria-label", "Ячейка " + (k+1));
-      b.innerHTML = '<span class="in"><span class="face front"><span class="q">?</span></span>'
+      b.setAttribute("aria-label", board.label + " " + (k+1));
+      var face = '<span class="q">?</span>';
+      if(g === "tree"){
+        var position = certificatePositions[k];
+        b.style.setProperty("--x", position[0] + "%");
+        b.style.setProperty("--y", position[1] + "%");
+        b.style.setProperty("--tilt", position[2] + "deg");
+        face = '<svg aria-hidden="true"><use href="#koko-mark"/></svg>'
+             + '<span class="certificate-label">Сертификат</span>';
+      }
+      b.innerHTML = '<span class="in"><span class="face front">' + face + '</span>'
                   + '<span class="face reveal"></span></span>';
-      b.addEventListener("click", function(){ openCell(k); });
+      b.addEventListener("click", function(){ openCell(g, k); });
       box.appendChild(b);
     })(k);
   }
 }
 
-function setBusy(on){
-  revealing = on;
-  $("pickBtn").disabled = on;
+function setBusy(board, on){
+  board.busy = on;
+  board.pick.disabled = on;
 }
 
-function openCell(k){
-  if(revealing) return;
-  setBusy(true);
+function openCell(g, k){
+  var board = boards[g];
+  if(board.busy) return;
+  setBusy(board, true);
   lockUi(true);
 
-  var idx = drawPrize("slots", k === last.cell ? last.prize : -1);
-  last = {cell: k, prize: idx};
-  var snapshot = prizeText(state.slots, idx);
-  state.history.push({prize: snapshot, game: "slots"});
+  var idx = drawPrize(g, k === board.lastCell ? board.lastPrize : -1);
+  board.lastCell = k;
+  board.lastPrize = idx;
+  var snapshot = prizeText(cfg(g), idx);
+  state.history.push({prize: snapshot, game: g});
   save();
 
-  var btn = $("cells").children[k];
+  var btn = board.box.children[k];
   var rv = btn.querySelector(".reveal");
   rv.textContent = snapshot;
   // длинный приз на узком экране не влезает в ячейку — уменьшаем шрифт, пока не влезет
   for(var fs = parseFloat(getComputedStyle(rv).fontSize); fs > 8 && rv.scrollHeight > rv.clientHeight; fs--)
     rv.style.fontSize = (fs - 1) + "px";
   btn.classList.add("open");
-  $("cells").classList.add("done");
+  board.box.classList.add("done");
+  if(g === "tree"){
+    for(var i=0;i<CELLS;i++) board.box.children[i].disabled = true;
+  }
 
   setTimeout(function(){
-    $("slotPrize").textContent = snapshot;
-    $("slotResult").classList.add("show");
+    board.prize.textContent = snapshot;
+    board.result.classList.add("show");
+    if(g === "tree") board.result.focus({preventScroll:true});
     lockUi(false);
   }, 1400);
 }
 
 // «Выбрать наугад»: подсветка прыгает по ячейкам, замедляясь, и останавливается на одной
-function pickRandom(){
-  if(revealing) return;
-  setBusy(true);
+function pickRandom(g){
+  var board = boards[g];
+  if(board.busy) return;
+  setBusy(board, true);
   lockUi(true);
-  var cells = $("cells").children, cur = -1, step = 0, STEPS = 14;
+  var cells = board.box.children, cur = -1, step = 0, STEPS = 14;
   (function hop(){
     if(cur >= 0) cells[cur].classList.remove("hl");
-    if(step === STEPS){ setBusy(false); openCell(cur); return; }
+    if(step === STEPS){ setBusy(board, false); openCell(g, cur); return; }
     var nxt;
     do { nxt = Math.floor(Math.random()*CELLS); } while(nxt === cur);
     cur = nxt;
@@ -813,32 +929,36 @@ function pickRandom(){
 }
 
 // после игры: карты переворачиваются, собираются в центр и раздаются заново
-function shuffleCells(){
-  $("slotResult").classList.remove("show");
-  var box = $("cells");
+function shuffleCells(g){
+  var board = boards[g], box = board.box;
+  board.result.classList.remove("show");
   for(var k=0;k<box.children.length;k++) box.children[k].classList.remove("open");
   box.classList.remove("done");
   void box.offsetWidth;
   box.classList.add("gather");
-  setTimeout(function(){
-    renderCells();
-    setBusy(false);
+  board.shuffleTimer = setTimeout(function(){
+    renderCells(g);
+    setBusy(board, false);
   }, 450);
 }
 
 // мгновенный сброс без анимации (сброс настроек)
-function resetCells(){
-  $("slotResult").classList.remove("show");
-  renderCells();
-  setBusy(false);
+function resetCells(g){
+  var board = boards[g];
+  clearTimeout(board.shuffleTimer);
+  board.result.classList.remove("show");
+  renderCells(g);
+  setBusy(board, false);
 }
 
 /* ---------- render: main ---------- */
 function setGame(g){
   state.game = g;
   save();
-  $("game-wheel").classList.toggle("active", g === "wheel");
-  $("game-slots").classList.toggle("active", g === "slots");
+  Object.keys(GAMES).forEach(function(key){
+    $("game-" + key).classList.toggle("active", g === key);
+  });
+  $("mainCols").classList.toggle("tree-layout", g === "tree");
   var b = $("gameTabs").getElementsByTagName("button");
   for(var i=0;i<b.length;i++) b[i].classList.toggle("on", b[i].getAttribute("data-g") === g);
   $("prizeCol").style.display = g === "wheel" ? "" : "none";   // в ячейках призы не раскрываем
@@ -857,9 +977,9 @@ function renderPrizeList(){
   }
 }
 
-/* ---------- render: staff (общие для колеса и ячеек, g = "wheel" | "slots") ---------- */
+/* ---------- render: staff ---------- */
 function renderMode(g){
-  var rs = document.getElementsByName(IDS[g].mode);
+  var rs = document.getElementsByName(fields(g).mode);
   for(var i=0;i<rs.length;i++) rs[i].checked = (rs[i].value === cfg(g).mode);
 }
 
@@ -869,12 +989,12 @@ function pctText(o, i){
   return total > 0 ? (Math.max(0,o.weights[i])/total*100).toFixed(1)+"%" : "—";
 }
 function updatePercents(g){
-  var cells = $(IDS[g].weights).getElementsByClassName("pct");
+  var cells = $(fields(g).weights).getElementsByClassName("pct");
   for(var i=0;i<cells.length;i++) cells[i].textContent = pctText(cfg(g), i);
 }
 
 function renderWeights(g){
-  var box = $(IDS[g].weights), o = cfg(g);
+  var box = $(fields(g).weights), o = cfg(g);
   box.innerHTML = "";
   for(var i=0;i<o.weights.length;i++){
     (function(i){
@@ -898,7 +1018,7 @@ function renderWeights(g){
 }
 
 function renderGuar(g){
-  var box = $(IDS[g].guar), o = cfg(g);
+  var box = $(fields(g).guar), o = cfg(g);
   box.innerHTML = "";
   for(var i=1;i<=o.prizes.length;i++){
     (function(i){
@@ -917,7 +1037,7 @@ function renderGuar(g){
 }
 
 function renderPrizeInputs(g){
-  var box = $(IDS[g].prizes), o = cfg(g);
+  var box = $(fields(g).prizes), o = cfg(g);
   box.innerHTML = "";
   for(var i=0;i<o.prizes.length;i++){
     (function(i){
@@ -940,14 +1060,12 @@ function renderPrizeInputs(g){
 var staffTab = "wheel";
 function setStaffTab(t){
   staffTab = t;
-  $("resetNote").textContent = t === "wheel"
-    ? "Настройки: стандартные призы, вероятности и режим колеса. История: история прокрутки колеса."
-    : "Настройки: стандартные призы, вероятности и режим ячеек. История: история выбора ячеек.";
+  $("resetNote").textContent = "Сброс настроек восстановит стандартные призы, веса и режим " + GAMES[t].name + ".";
   $("resetBtn").textContent = "Сбросить настройки";
   $("clearHistBtn").textContent = "Сбросить историю";
-  renderStaffHistory();
+  renderStaffSettings(t);
   $("staff-wheel").classList.toggle("active", t === "wheel");
-  $("staff-slots").classList.toggle("active", t === "slots");
+  $("staff-cards").classList.toggle("active", t !== "wheel");
   var b = $("staffTabs").getElementsByTagName("button");
   for(var i=0;i<b.length;i++) b[i].classList.toggle("on", b[i].getAttribute("data-s") === t);
 }
@@ -956,8 +1074,8 @@ function setStaffTab(t){
 function renderStaffHistory(){
   var g = staffTab, idx = [], i;
   for(i=0;i<state.history.length;i++) if(state.history[i].game === g) idx.push(i);
-  $("histTitle").textContent = g === "wheel" ? "История колеса" : "История ячеек";
-  $("totalLine").textContent = (g === "wheel" ? "Всего прокруток: " : "Всего открытых ячеек: ") + idx.length;
+  $("histTitle").textContent = "История " + GAMES[g].name;
+  $("totalLine").textContent = GAMES[g].total + ": " + idx.length;
   var ul = $("histList");
   ul.innerHTML = "";
   if(idx.length === 0){
@@ -986,14 +1104,11 @@ function renderStaffHistory(){
   }
 }
 
-function renderAll(){
-  renderPrizeList();
-  ["wheel","slots"].forEach(function(g){
-    renderMode(g);
-    renderWeights(g);
-    renderGuar(g);
-    renderPrizeInputs(g);
-  });
+function renderStaffSettings(g){
+  renderMode(g);
+  renderWeights(g);
+  renderGuar(g);
+  renderPrizeInputs(g);
   renderStaffHistory();
 }
 
@@ -1008,8 +1123,10 @@ function showScreen(id){
 /* ---------- events ---------- */
 $("spinBtn").addEventListener("click", spin);
 $("result").addEventListener("click", hideResult);
-$("slotResult").addEventListener("click", shuffleCells);
-$("pickBtn").addEventListener("click", pickRandom);
+Object.keys(boards).forEach(function(g){
+  boards[g].result.addEventListener("click", function(){ shuffleCells(g); });
+  boards[g].pick.addEventListener("click", function(){ pickRandom(g); });
+});
 
 $("gameTabs").addEventListener("click", function(e){
   var g = e.target.getAttribute && e.target.getAttribute("data-g");
@@ -1023,39 +1140,37 @@ $("staffTabs").addEventListener("click", function(e){
 $("staffBtn").addEventListener("click", function(){
   if(spinning) return;
   if(confirm("Открыть настройки сотрудника?")){
-    renderAll();
     setStaffTab(state.game);
     showScreen("staff");
   }
 });
 $("backBtn").addEventListener("click", function(){ showScreen("main"); });
 
-["wheel","slots"].forEach(function(g){
-  var rs = document.getElementsByName(IDS[g].mode);
-  for(var i=0;i<rs.length;i++){
-    rs[i].addEventListener("change", function(){
-      if(this.checked){ cfg(g).mode = this.value; save(); }
-    });
+$("screen-staff").addEventListener("change", function(e){
+  if(e.target.name === fields(staffTab).mode && e.target.checked){
+    cfg(staffTab).mode = e.target.value;
+    save();
   }
 });
 
 $("resetBtn").addEventListener("click", function(){
-  var g = staffTab, name = g === "wheel" ? "колеса" : "ячеек";
+  var g = staffTab, name = GAMES[g].name;
   if(!confirm("Сбросить настройки " + name + "? История останется.")) return;
   var d = defaults();
   if(g === "wheel"){
     state.prizes = d.prizes; state.weights = d.weights;
     state.mode = d.mode; state.guaranteed = d.guaranteed;
     hideResult();
+    renderPrizeList();
   } else {
-    state.slots = d.slots;
-    resetCells();
+    state[g] = d[g];
+    resetCells(g);
   }
   save();
-  renderAll();
+  renderStaffSettings(g);
 });
 $("clearHistBtn").addEventListener("click", function(){
-  var g = staffTab, name = g === "wheel" ? "колеса" : "ячеек";
+  var g = staffTab, name = GAMES[g].name;
   if(!confirm("Удалить всю историю " + name + "?")) return;
   state.history = state.history.filter(function(h){ return h.game !== g; });
   save();
@@ -1063,8 +1178,8 @@ $("clearHistBtn").addEventListener("click", function(){
 });
 
 /* ---------- init ---------- */
-renderAll();                                  // список призов не должен зависеть от канваса
-renderCells();
+renderPrizeList();
+Object.keys(boards).forEach(renderCells);
 setGame(state.game);
 try { buildWheel(); } catch(e){}
 requestAnimationFrame(buildWheel);            // второй заход, когда размеры уже посчитаны
