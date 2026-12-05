@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <!-- объявляем обе схемы: иначе Chrome насильно инвертирует страницу и цифры пропадают -->
 <meta name="color-scheme" content="light dark">
-<title>KOKO — Колесо фортуны</title>
+<title>KOKO — Новогодние подарки</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;600;700;800&family=Playfair+Display:wght@600;700&family=Outfit:wght@400;500&display=swap">
@@ -193,9 +193,10 @@ button,input,select{font:inherit;color:inherit}
     linear-gradient(170deg,#eee6dc,transparent 66%,#fcf7f0);
 }
 .holiday-snow,.holiday-hat,.holiday-music{display:none}
+.holiday .wrap{position:relative;z-index:3}
 .holiday .holiday-snow{
   display:block;position:fixed;inset:0;width:100%;height:100%;z-index:2;pointer-events:none;
-  filter:drop-shadow(0 1px 1px rgba(89,67,51,.28));
+  opacity:.8;
 }
 .holiday .holiday-music{
   position:absolute;left:0;display:grid;place-items:center;width:44px;height:44px;
@@ -221,62 +222,37 @@ button,input,select{font:inherit;color:inherit}
 .holiday-hat::before{inset:auto -2px -2px 1px;height:5px;border-radius:5px}
 .holiday-hat::after{left:-5px;top:4px;width:7px;height:7px;border-radius:50%}
 .tree-board{
-  position:relative;isolation:isolate;width:min(100%,360px);aspect-ratio:4/5;
+  position:relative;isolation:isolate;width:min(100%,360px);aspect-ratio:4/5;touch-action:pan-y;
   margin:16px auto 0;
 }
 .tree-board::before{
-  content:"";position:absolute;inset:2% -17% 0;z-index:-1;pointer-events:none;
+  content:"";position:absolute;inset:2% 0 0;z-index:-1;pointer-events:none;
   background:radial-gradient(ellipse 35% 7% at 50% 94%,rgba(81,58,42,.29),transparent),
     radial-gradient(ellipse at 50% 50%,rgba(217,171,105,.27),transparent 68%);
 }
-.tree-image{
-  position:absolute;inset:0;width:100%;height:100%;object-fit:contain;pointer-events:none;
-  filter:drop-shadow(0 9px 11px rgba(34,27,20,.23));
-}
-.holiday-sleigh{
-  position:absolute;top:5%;right:0;width:37%;height:auto;
-  transform:rotate(-9deg);pointer-events:none;
-  filter:drop-shadow(0 3px 4px rgba(95,62,33,.19));
-}
-.tree-board .cells{display:block;position:absolute;inset:0;padding:0;background:none}
+.tree-image,.tree-scene{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.tree-scene,.live-tree .tree-image{visibility:hidden}
+.live-tree .tree-scene{visibility:visible}
+.tree-board .cells{position:absolute;inset:0;display:block;padding:0;background:none}
 .tree-board .cell{
-  position:absolute;left:var(--x);top:var(--y);margin-left:-11.5%;
-  width:23%;height:11.5%;min-height:40px;
+  position:absolute;left:var(--x);top:var(--y);width:var(--width);height:var(--height);
+  min-width:44px;min-height:44px;transform:translate(-50%,-50%);animation:none;border-radius:6px;
 }
-.tree-board .cell::before{
-  content:"";position:absolute;left:50%;bottom:100%;height:24%;width:10%;
-  transform:translateX(-50%);border:1px solid #e8bf7e;border-radius:55% 55% 0 0;
-  box-shadow:0 1px 5px rgba(32,17,9,.5);
-}
-.tree-board .in{transform:rotate(var(--tilt));transform-origin:50% 0}
-.tree-board .cell.hl .in,.tree-board .cell:not(:disabled):hover .in{transform:rotate(0deg) scale(1.08)}
-.tree-board .cell.open .in{transform:rotateY(180deg) scale(1.12)}
-.tree-board .face{border-radius:7px}
-.tree-board .front{
-  flex-direction:column;gap:3px;color:#fff1d5;
-  background:linear-gradient(150deg,#a43b50,#731c33 48%,#4e1023);
-  border:1px solid #e6bc85;
-  box-shadow:0 4px 10px rgba(35,9,11,.55);
-}
-.tree-board .front::before{
-  content:"";position:absolute;inset:3px;border:1px solid rgba(237,198,146,.42);
-  border-radius:4px;pointer-events:none;
-}
-.tree-board .cell.hl .front,.tree-board .cell:focus-visible .front{
-  box-shadow:0 0 0 2px #ffdea9,0 0 18px #ffda8f;
-}
-.tree-board .front svg{width:17px;height:17px;--mark-fill:#f6d49d}
-.certificate-label{font-size:clamp(7px,2.15vw,10px);line-height:1;font-weight:700}
-.tree-board .reveal{color:#fff1d5;background:linear-gradient(145deg,#9a3046,#551025);font-size:12px}
+.tree-board .cell:is(.hl,.open,:focus-visible){outline:2px solid #e3bf86;outline-offset:1px}
+.tree-board .cells.done .cell:not(.open){opacity:1;transform:translate(-50%,-50%)}
 .tree-board .result{
   inset:25% 4% auto;min-height:42%;width:92%;border:1px solid #d2a775;
   background:linear-gradient(145deg,#78283e,#4d1025);box-shadow:var(--shadow);
 }
 .tree-board .result .cap,.tree-board .result .prize,.tree-board .result .hint{color:#fff1d5}
 .tree-board .result .prize,.tree-board .result .hint{display:block}
-#game-tree .spin{max-width:360px;margin:12px auto 0}
-@media (min-width:640px) and (min-height:561px){
-  .holiday-sleigh{top:3%;right:-23%;width:53%}
+#game-tree .pick-hint{margin:10px 0 0;text-transform:none;font:600 20px/1.25 var(--font-display);letter-spacing:0;color:var(--ink)}
+#game-tree .spin{width:fit-content;min-height:44px;margin:8px auto 0;padding:9px 21px;font-size:14px;font-weight:600;letter-spacing:0;text-transform:none;box-shadow:0 3px 9px #8c704328}
+.holiday .tabs{max-width:330px}
+.holiday .tabs button{padding:8px 6px;font-size:12px}
+@media(prefers-reduced-motion:reduce){
+  .tree-board .cell{transition:none}
+  .tree-board .result{animation:none}
 }
 @media (prefers-color-scheme:dark){
   .holiday{
@@ -454,7 +430,7 @@ input[type=radio]{width:20px;height:20px;accent-color:var(--gold-dk)}
         </div>
         <span class="sub">” ÖZIŃDI SÜI ”</span>
       </div>
-      <button class="staff-btn" id="staffBtn" aria-label="KOKO">
+      <button class="staff-btn" id="staffBtn" aria-label="Настройки сотрудника">
         <svg aria-hidden="true"><use href="#koko-mark"/></svg>
       </button>
     </div>
@@ -484,19 +460,19 @@ input[type=radio]{width:20px;height:20px;accent-color:var(--gold-dk)}
 
         <div class="game" id="game-tree">
           <div class="tree-board">
-            <img class="tree-image" src="christmas-tree.webp?v=2" alt="" width="860" height="1075">
-            <img class="holiday-sleigh" src="christmas-sleigh.webp" alt="" width="640" height="214" loading="lazy">
+            <img class="tree-image" src="holiday-scene.webp" alt="" width="860" height="1075">
+            <canvas class="tree-scene" id="treeScene" aria-hidden="true"></canvas>
             <div class="cells" id="certificates"></div>
             <button type="button" class="result sq" id="treeResult">
               <span>
-                <span class="cap">Вы выиграли</span>
+                <span class="cap">Ваш подарок от KOKO</span>
                 <span class="prize" id="treePrize"></span>
-                <span class="hint">нажмите, чтобы сыграть снова</span>
+                <span class="hint">Сыграть ещё</span>
               </span>
             </button>
           </div>
           <div>
-            <p class="pick-hint">Выберите сертификат</p>
+            <p class="pick-hint">Выберите подарок</p>
             <button type="button" class="spin" id="treePickBtn">Выбрать наугад</button>
           </div>
         </div>
@@ -653,7 +629,7 @@ function defaults(){
     weights: DEFAULT_WEIGHTS.slice(),
     mode: "random",
     guaranteed: 1,
-    game: "wheel",
+    game: "tree",
     slots: cardDefaults(cards),
     tree: cardDefaults(cards),
     history: []      // снимки названий призов на момент выигрыша
@@ -893,11 +869,11 @@ var boards = {
   tree: {box:$("certificates"), pick:$("treePickBtn"), result:$("treeResult"), prize:$("treePrize"),
          label:"Сертификат", lastCell:-1, lastPrize:-1}
 };
+// Проекция неподвижной сцены для устройств без WebGL. Размеры включают область касания.
 var certificatePositions = [
-  [50,23,4],
-  [37,39,-9], [64,40,8],
-  [24,58,-8], [50,56,5], [76,59,10],
-  [20,80,-10], [49,77,-4], [80,81,7]
+  [50,29.46,21,10], [36.59,44.42,21,10], [63.41,45.09,21,10],
+  [24.86,63.39,21,10], [50,62.05,21,10], [75.14,64.29,21,10],
+  [26.26,89.29,21,17], [48.88,93.75,24,12], [73.46,88.39,19,18]
 ];
 
 function renderCells(g){
@@ -919,12 +895,13 @@ function renderCells(g){
         var position = certificatePositions[k];
         b.style.setProperty("--x", position[0] + "%");
         b.style.setProperty("--y", position[1] + "%");
-        b.style.setProperty("--tilt", position[2] + "deg");
-        face = '<svg aria-hidden="true"><use href="#koko-mark"/></svg>'
-             + '<span class="certificate-label">Сертификат</span>';
+        b.style.setProperty("--width", position[2] + "%");
+        b.style.setProperty("--height", position[3] + "%");
+        if(k>=6) b.setAttribute("aria-label", "Подарок под ёлкой " + (k-5));
+      }else{
+        b.innerHTML = '<span class="in"><span class="face front">' + face + '</span>'
+                    + '<span class="face reveal"></span></span>';
       }
-      b.innerHTML = '<span class="in"><span class="face front">' + face + '</span>'
-                  + '<span class="face reveal"></span></span>';
       b.addEventListener("click", function(){ openCell(g, k); });
       box.appendChild(b);
     })(k);
@@ -951,10 +928,12 @@ function openCell(g, k){
 
   var btn = board.box.children[k];
   var rv = btn.querySelector(".reveal");
-  rv.textContent = snapshot;
-  // длинный приз на узком экране не влезает в ячейку — уменьшаем шрифт, пока не влезет
-  for(var fs = parseFloat(getComputedStyle(rv).fontSize); fs > 8 && rv.scrollHeight > rv.clientHeight; fs--)
-    rv.style.fontSize = (fs - 1) + "px";
+  if(rv){
+    rv.textContent = snapshot;
+    // длинный приз на узком экране не влезает в ячейку — уменьшаем шрифт, пока не влезет
+    for(var fs = parseFloat(getComputedStyle(rv).fontSize); fs > 8 && rv.scrollHeight > rv.clientHeight; fs--)
+      rv.style.fontSize = (fs - 1) + "px";
+  }
   btn.classList.add("open");
   board.box.classList.add("done");
   if(g === "tree"){
@@ -966,7 +945,7 @@ function openCell(g, k){
     board.result.classList.add("show");
     if(g === "tree") board.result.focus({preventScroll:true});
     lockUi(false);
-  }, 1400);
+  }, g === "tree" ? (reducedMotion.matches ? 0 : 420) : 1400);
 }
 
 // «Выбрать наугад»: подсветка прыгает по ячейкам, замедляясь, и останавливается на одной
@@ -975,7 +954,7 @@ function pickRandom(g){
   if(board.busy) return;
   setBusy(board, true);
   lockUi(true);
-  var cells = board.box.children, cur = -1, step = 0, STEPS = 14;
+  var cells = board.box.children, cur = -1, step = 0, STEPS = g === "tree" ? (reducedMotion.matches ? 1 : 8) : 14;
   (function hop(){
     if(cur >= 0) cells[cur].classList.remove("hl");
     if(step === STEPS){ setBusy(board, false); openCell(g, cur); return; }
@@ -992,6 +971,11 @@ function pickRandom(g){
 function shuffleCells(g){
   var board = boards[g], box = board.box;
   board.result.classList.remove("show");
+  if(g === "tree"){
+    resetCells(g);
+    box.children[board.lastCell].focus({preventScroll:true});
+    return;
+  }
   for(var k=0;k<box.children.length;k++) box.children[k].classList.remove("open");
   box.classList.remove("done");
   void box.offsetWidth;
@@ -1016,6 +1000,21 @@ var snow = $("holidaySnow"), snowContext = snow.getContext("2d");
 var reducedMotion = matchMedia("(prefers-reduced-motion: reduce)");
 var flakes = [], snowFrame = 0, lastSnowFrame = 0;
 var snowWidth, snowHeight;
+var crystalStamp = document.createElement("canvas");
+crystalStamp.width = crystalStamp.height = 40;
+var crystal = crystalStamp.getContext("2d");
+crystal.translate(20,20);
+crystal.strokeStyle = "#fffaf1";
+crystal.lineWidth = 2;
+crystal.shadowColor = "#947654";
+crystal.shadowBlur = 2;
+for(var arm=0;arm<6;arm++){
+  crystal.rotate(Math.PI/3);
+  crystal.beginPath();
+  crystal.moveTo(0,0); crystal.lineTo(0,-18);
+  crystal.moveTo(-5,-13); crystal.lineTo(0,-8); crystal.lineTo(5,-13);
+  crystal.stroke();
+}
 
 function drawSnow(time){
   var elapsed = Math.min((time - lastSnowFrame)/1000, .05);
@@ -1024,9 +1023,17 @@ function drawSnow(time){
   flakes.forEach(function(flake){
     var x = flake.x + Math.sin(flake.y/55 + flake.phase)*22;
     snowContext.globalAlpha = flake.opacity;
-    snowContext.beginPath();
-    snowContext.arc(x, flake.y, flake.radius, 0, 2*Math.PI);
-    snowContext.fill();
+    if(flake.crystal){
+      snowContext.save();
+      snowContext.translate(x, flake.y);
+      snowContext.rotate(flake.phase + flake.y/160);
+      snowContext.drawImage(crystalStamp, -flake.radius, -flake.radius, flake.radius*2, flake.radius*2);
+      snowContext.restore();
+    } else {
+      snowContext.beginPath();
+      snowContext.arc(x, flake.y, flake.radius, 0, 2*Math.PI);
+      snowContext.fill();
+    }
     flake.y += flake.speed*elapsed;
     if(flake.y > snowHeight + 5) flake.y = -5;
   });
@@ -1043,12 +1050,13 @@ function updateSnow(){
   snow.height = Math.round(snowHeight*ratio);
   snowContext.scale(ratio, ratio);
   snowContext.fillStyle = getComputedStyle(snow).getPropertyValue("--snow");
-  var count = Math.min(250, Math.max(100, Math.round(snowWidth*snowHeight/5000)));
+  var count = Math.min(310, Math.max(115, Math.round(snowWidth*snowHeight/3800)));
   flakes = Array.from({length:count}, function(){
-    var depth = Math.random();
+    var depth = Math.random(), isCrystal = Math.random() < .31;
     return {
       x:Math.random()*snowWidth, y:Math.random()*snowHeight, phase:Math.random()*Math.PI*2,
-      radius:1+depth*2.9, speed:30+depth*100, opacity:.3+depth*.52
+      crystal:isCrystal, radius:isCrystal ? 3+depth*6 : .7+depth*1.65,
+      speed:16+depth*48, opacity:.38+depth*.49
     };
   });
   lastSnowFrame = performance.now();
@@ -1088,7 +1096,11 @@ function setGame(g){
   $("mainCols").classList.toggle("tree-layout", g === "tree");
   $("screen-main").classList.toggle("holiday", g === "tree");
   var b = $("gameTabs").getElementsByTagName("button");
-  for(var i=0;i<b.length;i++) b[i].classList.toggle("on", b[i].getAttribute("data-g") === g);
+  for(var i=0;i<b.length;i++){
+    var selected = b[i].getAttribute("data-g") === g;
+    b[i].classList.toggle("on", selected);
+    b[i].setAttribute("aria-pressed", String(selected));
+  }
   $("prizeCol").style.display = g === "wheel" ? "" : "none";   // в ячейках призы не раскрываем
   if(g === "wheel") buildWheel();
   updateHoliday();
@@ -1324,5 +1336,7 @@ try { buildWheel(); } catch(e){}
 requestAnimationFrame(buildWheel);            // второй заход, когда размеры уже посчитаны
 })();
 </script>
+<script defer src="vendor/three-0.160.1.min.js"></script>
+<script defer src="holiday-scene.js"></script>
 </body>
 </html>
