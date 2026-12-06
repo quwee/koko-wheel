@@ -8,7 +8,7 @@
 <title>KOKO — Новогодние подарки</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;600;700;800&family=Playfair+Display:wght@600;700&family=Outfit:wght@400;500&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Lora:wght@500&family=Outfit:wght@400;500;600;700;800&family=Playfair+Display:wght@600;700&display=swap">
 <style>
 :root{
   color-scheme:light dark;
@@ -92,6 +92,7 @@ button,input,select{font:inherit;color:inherit}
   max-width:520px;margin:0 auto;
   padding:calc(14px + env(safe-area-inset-top)) 16px calc(24px + env(safe-area-inset-bottom));
 }
+#screen-main{--square-size:clamp(280px,65svh,570px)}
 .topbar{display:flex;align-items:center;justify-content:center;position:relative;min-height:44px}
 .logo{display:flex;align-items:center;justify-content:center;gap:10px}
 .logo .mark{width:26px;height:26px}
@@ -122,11 +123,33 @@ button,input,select{font:inherit;color:inherit}
   box-shadow:0 6px 14px rgba(166,124,66,.3), 0 0 0 1px rgba(255,255,255,.45) inset;
 }
 .tabs button:disabled{cursor:default}
+.game-picker{position:relative;z-index:5;max-width:390px;margin:18px auto 0;text-align:center}
+.game-picker-toggle{
+  display:inline-flex;align-items:center;justify-content:center;min-height:44px;
+  padding:8px 18px;border:1px solid var(--line);border-radius:999px;cursor:pointer;
+  background:var(--card);color:var(--gold-dk);
+  font-size:13px;font-weight:700;letter-spacing:.09em;text-transform:uppercase;
+}
+.game-picker-toggle:disabled{cursor:default;opacity:.65}
+@media(hover:hover){
+  .game-picker-toggle:enabled:hover,.game-picker .tabs button:enabled:not(.on):hover{
+    background:var(--sand);color:var(--ink);
+  }
+}
+.game-picker .tabs{
+  position:absolute;inset:calc(100% + 7px) 0 auto;margin:0;background:var(--milk);
+  box-shadow:var(--shadow);
+}
+.game-picker .tabs[hidden]{display:none}
+.game-picker .tabs button{min-height:44px}
 .game,.pane{display:none}
 .game.active,.pane.active{display:block;animation:fade .3s ease-out}
 @keyframes fade{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
 
-.stage,.board{position:relative;margin:34px auto 0;width:var(--wsize);height:var(--wsize);--wsize:min(86vw,54vh,400px)}
+.stage,.board{
+  --wsize:min(calc(100vw - 32px),var(--square-size));
+  position:relative;margin:clamp(24px,4svh,36px) auto 0;width:min(100%,var(--wsize));aspect-ratio:1;
+}
 
 /* ---------- 9 ячеек ---------- */
 .board-shell{
@@ -222,7 +245,7 @@ button,input,select{font:inherit;color:inherit}
 .holiday-hat::before{inset:auto -2px -2px 1px;height:5px;border-radius:5px}
 .holiday-hat::after{left:-5px;top:4px;width:7px;height:7px;border-radius:50%}
 .tree-board{
-  position:relative;isolation:isolate;width:min(100%,360px);aspect-ratio:4/5;touch-action:pan-y;
+  position:relative;isolation:isolate;width:min(100%,460px);aspect-ratio:4/5;touch-action:pan-y;container-type:inline-size;
   margin:16px auto 0;
 }
 .tree-board::before{
@@ -230,28 +253,58 @@ button,input,select{font:inherit;color:inherit}
   background:radial-gradient(ellipse 35% 7% at 50% 94%,rgba(81,58,42,.29),transparent),
     radial-gradient(ellipse at 50% 50%,rgba(217,171,105,.27),transparent 68%);
 }
-.tree-image,.tree-scene{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
-.tree-scene,.live-tree .tree-image{visibility:hidden}
-.live-tree .tree-scene{visibility:visible}
+.tree-image{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
 .tree-board .cells{position:absolute;inset:0;display:block;padding:0;background:none}
 .tree-board .cell{
-  position:absolute;left:var(--x);top:var(--y);width:var(--width);height:var(--height);
-  min-width:44px;min-height:44px;transform:translate(-50%,-50%);animation:none;border-radius:6px;
+  position:absolute;display:grid;place-items:center;left:var(--x);top:var(--y);
+  width:21%;height:max(44px,8cqw);min-width:44px;transform:translate(-50%,-50%);
+  animation:none;transition:none;perspective:none;
 }
-.tree-board .cell:is(.hl,.open,:focus-visible){outline:2px solid #e3bf86;outline-offset:1px}
+.tree-board .cell:focus{outline:none}
+.tree-board .cell:focus-visible .certificate{box-shadow:0 0 0 2px #fff2ca,0 0 0 4px #3b2a14}
+.tree-board .cell:is(.hl,.open){z-index:2}
 .tree-board .cells.done .cell:not(.open){opacity:1;transform:translate(-50%,-50%)}
+.certificate{
+  position:relative;display:grid;place-items:center;align-content:center;gap:2px;
+  width:86%;min-width:52px;min-height:clamp(30px,7.5cqw,46px);padding:3px 4px;border-radius:3px;
+  background:linear-gradient(150deg,#8b3d50,#561829);color:#ffedd2;
+  box-shadow:0 3px 6px #19080ca6,inset 0 1px #ffffff20;
+  font:500 clamp(7.5px,1.9cqw,11px)/1.15 var(--font);letter-spacing:.015em;white-space:nowrap;
+  transform-origin:50% -12px;transition:transform .2s ease-out;
+}
+.certificate::before{
+  content:"";position:absolute;bottom:100%;left:50%;width:6px;height:13px;
+  border:1px solid #c0a477;border-bottom:0;border-radius:70% 60% 0 0;
+  box-shadow:1px 0 1px #1c150c66;transform:translateX(-50%) rotate(-6deg);
+}
+.certificate::after{
+  content:"";position:absolute;inset:2.5px;border:1px solid #d5b17b99;border-radius:2px;
+  pointer-events:none;
+}
+.certificate b{font:600 clamp(7px,1.75cqw,10px)/1 Georgia,serif;letter-spacing:.23em;padding-left:.23em}
+@media(hover:hover){
+  .tree-board .cell:enabled:hover .certificate{transform:scale(1.07)}
+}
+.tree-board .cell:is(.hl,.open) .certificate{transform:scale(1.14);animation:none}
+@media(prefers-reduced-motion:no-preference){
+  .tree-board .cells:not(.done) .cell:not(.hl,:hover,:focus-visible) .certificate{
+    animation:ticket-nudge 8s var(--nudge-delay) ease-in-out infinite;
+  }
+}
+@keyframes ticket-nudge{
+  0%,10%,100%{rotate:0deg}
+  2.5%{rotate:-4deg}
+  5%{rotate:3deg}
+  7.5%{rotate:-1deg}
+}
 .tree-board .result{
   inset:25% 4% auto;min-height:42%;width:92%;border:1px solid #d2a775;
   background:linear-gradient(145deg,#78283e,#4d1025);box-shadow:var(--shadow);
 }
 .tree-board .result .cap,.tree-board .result .prize,.tree-board .result .hint{color:#fff1d5}
 .tree-board .result .prize,.tree-board .result .hint{display:block}
-#game-tree .pick-hint{margin:10px 0 0;text-transform:none;font:600 20px/1.25 var(--font-display);letter-spacing:0;color:var(--ink)}
-#game-tree .spin{width:fit-content;min-height:44px;margin:8px auto 0;padding:9px 21px;font-size:14px;font-weight:600;letter-spacing:0;text-transform:none;box-shadow:0 3px 9px #8c704328}
-.holiday .tabs{max-width:330px}
-.holiday .tabs button{padding:8px 6px;font-size:12px}
 @media(prefers-reduced-motion:reduce){
-  .tree-board .cell{transition:none}
+  .certificate{transition:none}
   .tree-board .result{animation:none}
 }
 @media (prefers-color-scheme:dark){
@@ -301,9 +354,9 @@ button,input,select{font:inherit;color:inherit}
 @keyframes pop{from{opacity:0;transform:scale(.9)}to{opacity:1;transform:scale(1)}}
 .result .cap{font-size:11px;font-weight:600;letter-spacing:.24em;text-transform:uppercase;color:var(--ink-soft)}
 .result .prize{
-  font-family:var(--font-display);
-  margin-top:8px;font-size:clamp(21px,6.6vw,34px);font-weight:700;line-height:1.15;
-  word-break:break-word;color:var(--gold-dk);
+  margin-top:8px;color:var(--gold-dk);
+  font:500 clamp(22px,6vw,30px)/1.2 "Lora",Georgia,serif;
+  text-wrap:balance;overflow-wrap:anywhere;word-break:normal;
 }
 .result .hint{margin-top:12px;font-size:11px;color:var(--ink-soft);opacity:.8}
 
@@ -315,6 +368,7 @@ button,input,select{font:inherit;color:inherit}
   box-shadow:0 12px 26px rgba(166,124,66,.35), 0 0 0 1px rgba(255,255,255,.45) inset;
   transition:transform .12s ease, box-shadow .12s ease, opacity .2s;
 }
+.spin.pick-random{margin-top:12px}
 .spin:active{transform:translateY(2px);box-shadow:0 6px 14px rgba(166,124,66,.3)}
 .spin:disabled{opacity:.5;cursor:default;transform:none}
 
@@ -384,19 +438,35 @@ input[type=radio]{width:20px;height:20px;accent-color:var(--gold-dk)}
 .empty{font-size:14px;color:var(--ink-soft);padding:6px 0}
 
 
+@media (min-width:680px), (min-width:580px) and (orientation:landscape) and (max-height:560px){
+  #screen-main > .wrap{max-width:1040px;padding-inline:clamp(20px,4vw,48px)}
+  #screen-main .topbar{max-width:680px;margin-inline:auto}
+  #game-slots{width:min(100%,var(--square-size));margin-inline:auto}
+  .main-cols:has(#game-wheel.active){
+    display:grid;grid-template-columns:minmax(0,var(--square-size)) minmax(210px,290px);
+    align-items:center;justify-content:center;gap:clamp(20px,4vw,44px);
+    margin-top:clamp(24px,4svh,36px);
+  }
+  .main-cols:has(#game-wheel.active) .stage,.main-cols .card{margin-top:0}
+  #game-tree{
+    width:min(100%,clamp(340px,calc((100svh - 238px) * .8),640px));
+    margin-inline:auto;
+  }
+  .tree-board{width:100%}
+}
+
 @media (orientation:landscape) and (max-height:560px){
-  .wrap{max-width:900px}
-  .main-cols{display:flex;gap:22px;align-items:flex-start}
-  .main-cols>.col-a{flex:0 0 auto;width:min(46vw,340px)}
-  .main-cols>.col-b{flex:1;min-width:0}
-  .stage,.board{--wsize:min(44vw,72vh,340px);margin-top:8px}
-  .main-cols{justify-content:center}            /* ячейки без списка призов — по центру */
-  .tabs{margin-top:8px}
-  .board{--wsize:min(44vw,calc(100vh - 150px),340px)}
-  .main-cols .card{margin-top:0}
-  .main-cols.tree-layout>.col-a{width:min(100%,580px)}
-  #game-tree.active{display:grid;grid-template-columns:min(47vw,300px) 1fr;align-items:center;gap:16px}
-  .tree-board{margin-top:8px}
+  #screen-main{--square-size:clamp(190px,calc(100svh - 146px),414px)}
+  .game-picker{margin-top:8px}
+  .main-cols:has(#game-wheel.active),.stage,.board,.tree-board{margin-top:10px}
+}
+@media (min-width:580px) and (orientation:landscape) and (max-height:560px){
+  #game-tree.active{
+    --tree-size:clamp(200px,calc((100svh - 115px) * .8),350px);
+    display:grid;width:100%;grid-template-columns:minmax(0,var(--tree-size)) minmax(170px,240px);
+    align-items:center;justify-content:center;gap:clamp(16px,4vw,44px);
+  }
+  #game-tree .spin{font-size:clamp(14px,2vw,16px);padding-inline:12px}
 }
 </style>
 </head>
@@ -417,7 +487,7 @@ input[type=radio]{width:20px;height:20px;accent-color:var(--gold-dk)}
   <audio id="holidayAudio" src="holiday-music.mp3?v=2" loop preload="none"></audio>
   <div class="wrap">
     <div class="topbar">
-      <button type="button" class="holiday-music" id="holidayMusic" aria-label="Фоновая музыка" aria-pressed="false" title="Включить музыку">
+      <button type="button" class="holiday-music" id="holidayMusic" aria-label="Фоновая музыка" aria-pressed="false" title="Включить Jingle Bells">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
           <path d="M9 18V5l11-2v13M9 18a3 2 0 1 1-6 0 3 2 0 0 1 6 0ZM20 16a3 2 0 1 1-6 0 3 2 0 0 1 6 0Z"/>
           <path d="m3 3 18 18"/>
@@ -435,10 +505,14 @@ input[type=radio]{width:20px;height:20px;accent-color:var(--gold-dk)}
       </button>
     </div>
 
-    <div class="tabs" id="gameTabs">
-      <button type="button" data-g="wheel">Колесо</button>
-      <button type="button" data-g="slots">Ячейки</button>
-      <button type="button" data-g="tree">Новый год</button>
+    <div class="game-picker" id="gamePicker">
+      <button type="button" class="game-picker-toggle" id="gamePickerToggle"
+        aria-expanded="false" aria-controls="gameTabs" title="Выбрать игру">Новый год</button>
+      <div class="tabs" id="gameTabs" hidden>
+        <button type="button" data-g="wheel">Колесо</button>
+        <button type="button" data-g="slots">Ячейки</button>
+        <button type="button" data-g="tree">Новый год</button>
+      </div>
     </div>
 
     <div class="main-cols" id="mainCols">
@@ -455,13 +529,12 @@ input[type=radio]{width:20px;height:20px;accent-color:var(--gold-dk)}
             </div>
           </div>
           <p class="pick-hint">Выберите ячейку</p>
-          <button class="spin" id="pickBtn" style="margin-top:12px">Выбрать наугад</button>
+          <button class="spin pick-random" id="pickBtn">Выбрать наугад</button>
         </div>
 
         <div class="game" id="game-tree">
           <div class="tree-board">
-            <img class="tree-image" src="holiday-scene.webp" alt="" width="860" height="1075">
-            <canvas class="tree-scene" id="treeScene" aria-hidden="true"></canvas>
+            <img class="tree-image" src="holiday-fir.webp?v=3" alt="" width="860" height="1075">
             <div class="cells" id="certificates"></div>
             <button type="button" class="result sq" id="treeResult">
               <span>
@@ -473,7 +546,7 @@ input[type=radio]{width:20px;height:20px;accent-color:var(--gold-dk)}
           </div>
           <div>
             <p class="pick-hint">Выберите подарок</p>
-            <button type="button" class="spin" id="treePickBtn">Выбрать наугад</button>
+            <button type="button" class="spin pick-random" id="treePickBtn">Выбрать наугад</button>
           </div>
         </div>
 
@@ -729,6 +802,8 @@ function drawPrize(g, skip){
 }
 function lockUi(on){
   $("staffBtn").disabled = on;
+  $("gamePickerToggle").disabled = on;
+  if(on) toggleGamePicker(false);
   var b = $("gameTabs").getElementsByTagName("button");
   for(var i=0;i<b.length;i++) b[i].disabled = on;
 }
@@ -869,11 +944,10 @@ var boards = {
   tree: {box:$("certificates"), pick:$("treePickBtn"), result:$("treeResult"), prize:$("treePrize"),
          label:"Сертификат", lastCell:-1, lastPrize:-1}
 };
-// Проекция неподвижной сцены для устройств без WebGL. Размеры включают область касания.
 var certificatePositions = [
-  [50,29.46,21,10], [36.59,44.42,21,10], [63.41,45.09,21,10],
-  [24.86,63.39,21,10], [50,62.05,21,10], [75.14,64.29,21,10],
-  [26.26,89.29,21,17], [48.88,93.75,24,12], [73.46,88.39,19,18]
+  [50,24], [37,43], [63,42],
+  [26,62], [50,58], [74,62],
+  [22,77], [50,76], [78,78]
 ];
 
 function renderCells(g){
@@ -895,9 +969,8 @@ function renderCells(g){
         var position = certificatePositions[k];
         b.style.setProperty("--x", position[0] + "%");
         b.style.setProperty("--y", position[1] + "%");
-        b.style.setProperty("--width", position[2] + "%");
-        b.style.setProperty("--height", position[3] + "%");
-        if(k>=6) b.setAttribute("aria-label", "Подарок под ёлкой " + (k-5));
+        b.style.setProperty("--nudge-delay", (k * .85) + "s");
+        b.innerHTML = '<span class="certificate" aria-hidden="true"><b>KOKO</b>Сертификат</span>';
       }else{
         b.innerHTML = '<span class="in"><span class="face front">' + face + '</span>'
                     + '<span class="face reveal"></span></span>';
@@ -1065,7 +1138,7 @@ function updateSnow(){
 
 var holidayAudio = $("holidayAudio"), holidayMusic = $("holidayMusic");
 var musicEnabled = false;
-holidayAudio.volume = .33;
+holidayAudio.volume = .25;
 
 function holidayVisible(){
   return state.game === "tree" && $("screen-main").classList.contains("active");
@@ -1084,7 +1157,7 @@ function updateHoliday(){
 
 function renderMusicButton(){
   holidayMusic.setAttribute("aria-pressed", String(!holidayAudio.paused));
-  holidayMusic.title = holidayAudio.paused ? "Включить музыку" : "Выключить музыку";
+  holidayMusic.title = holidayAudio.paused ? "Включить Jingle Bells" : "Выключить Jingle Bells";
 }
 
 function setGame(g){
@@ -1098,6 +1171,7 @@ function setGame(g){
   var b = $("gameTabs").getElementsByTagName("button");
   for(var i=0;i<b.length;i++){
     var selected = b[i].getAttribute("data-g") === g;
+    if(selected) $("gamePickerToggle").textContent = b[i].textContent;
     b[i].classList.toggle("on", selected);
     b[i].setAttribute("aria-pressed", String(selected));
   }
@@ -1279,9 +1353,44 @@ Object.keys(boards).forEach(function(g){
   boards[g].pick.addEventListener("click", function(){ pickRandom(g); });
 });
 
+function toggleGamePicker(open){
+  $("gameTabs").hidden = !open;
+  $("gamePickerToggle").setAttribute("aria-expanded", String(open));
+  $("gamePickerToggle").title = open ? "Закрыть выбор игры" : "Выбрать игру";
+}
+
+$("gamePickerToggle").addEventListener("click", function(){
+  toggleGamePicker($("gameTabs").hidden);
+});
 $("gameTabs").addEventListener("click", function(e){
-  var g = e.target.getAttribute && e.target.getAttribute("data-g");
-  if(g && !e.target.disabled) setGame(g);
+  var g = e.target.getAttribute("data-g");
+  if(!g || e.target.disabled) return;
+  setGame(g);
+  toggleGamePicker(false);
+  $("gamePickerToggle").focus({preventScroll:true});
+});
+document.addEventListener("click", function(e){
+  if(!$("screen-main").classList.contains("active")) return;
+  var game = state.game;
+  var result = game === "wheel" ? $("result") : boards[game].result;
+  if(result.classList.contains("show")){
+    if(result.contains(e.target)) return;
+    if(game === "wheel") hideResult();
+    else shuffleCells(game);
+  }else if(!$("gameTabs").hidden &&
+           !e.target.closest("#gamePickerToggle, #gameTabs [data-g]")){
+    toggleGamePicker(false);
+  }else{
+    return;
+  }
+  // A tap that dismisses a layer should not also use the controls underneath.
+  e.preventDefault();
+  e.stopPropagation();
+}, true);
+$("gamePicker").addEventListener("keydown", function(e){
+  if(e.key !== "Escape" || $("gameTabs").hidden) return;
+  toggleGamePicker(false);
+  $("gamePickerToggle").focus({preventScroll:true});
 });
 $("staffTabs").addEventListener("click", function(e){
   var t = e.target.getAttribute && e.target.getAttribute("data-s");
@@ -1336,7 +1445,5 @@ try { buildWheel(); } catch(e){}
 requestAnimationFrame(buildWheel);            // второй заход, когда размеры уже посчитаны
 })();
 </script>
-<script defer src="vendor/three-0.160.1.min.js"></script>
-<script defer src="holiday-scene.js"></script>
 </body>
 </html>
