@@ -210,10 +210,10 @@ button,input,select{font:inherit;color:inherit}
 
 /* ---------- новогодняя ёлка ---------- */
 .holiday{
-  --snow:#fffdfa;
+  --snow:#fffdfa;--snow-edge:rgba(128,105,81,.65);
   position:relative;isolation:isolate;min-height:100vh;
-  background:radial-gradient(ellipse at 50% 36%,rgba(255,253,249,.64),transparent 70%),
-    linear-gradient(170deg,#eee6dc,transparent 66%,#fcf7f0);
+  background:radial-gradient(ellipse at 50% 36%,rgba(255,253,249,.42),transparent 70%),
+    linear-gradient(170deg,#e8ddd0,transparent 66%,#f3eade);
 }
 .holiday-snow,.holiday-hat,.holiday-music{display:none}
 .holiday .wrap{position:relative;z-index:3}
@@ -260,6 +260,7 @@ button,input,select{font:inherit;color:inherit}
   width:21%;height:max(44px,8cqw);min-width:44px;transform:translate(-50%,-50%);
   animation:none;transition:none;perspective:none;
 }
+.tree-board .cells.shuffling .cell{transition:left .7s cubic-bezier(.3,.08,.25,1),top .7s cubic-bezier(.3,.08,.25,1)}
 .tree-board .cell:focus{outline:none}
 .tree-board .cell:focus-visible .certificate{box-shadow:0 0 0 2px #fff2ca,0 0 0 4px #3b2a14}
 .tree-board .cell:is(.hl,.open){z-index:2}
@@ -278,7 +279,7 @@ button,input,select{font:inherit;color:inherit}
   box-shadow:1px 0 1px #1c150c66;transform:translateX(-50%) rotate(-6deg);
 }
 .certificate::after{
-  content:"";position:absolute;inset:2.5px;border:1px solid #d5b17b99;border-radius:2px;
+  content:"";position:absolute;inset:3px;border:clamp(1px,.25cqw,1.5px) solid #cda582;border-radius:2px;
   pointer-events:none;
 }
 .certificate b{font:600 clamp(7px,1.75cqw,10px)/1 Georgia,serif;letter-spacing:.23em;padding-left:.23em}
@@ -287,15 +288,14 @@ button,input,select{font:inherit;color:inherit}
 }
 .tree-board .cell:is(.hl,.open) .certificate{transform:scale(1.14);animation:none}
 @media(prefers-reduced-motion:no-preference){
-  .tree-board .cells:not(.done) .cell:not(.hl,:hover,:focus-visible) .certificate{
+  .tree-board .cells:not(.done,.shuffling) .cell:not(.hl,:hover,:focus-visible) .certificate{
     animation:ticket-nudge 8s var(--nudge-delay) ease-in-out infinite;
   }
 }
 @keyframes ticket-nudge{
-  0%,10%,100%{rotate:0deg}
-  2.5%{rotate:-4deg}
-  5%{rotate:3deg}
-  7.5%{rotate:-1deg}
+  0%,10%,100%{translate:0 0}
+  3%{translate:0 -2px}
+  6%{translate:0 1px}
 }
 .tree-board .result{
   inset:25% 4% auto;min-height:42%;width:92%;border:1px solid #d2a775;
@@ -309,7 +309,7 @@ button,input,select{font:inherit;color:inherit}
 }
 @media (prefers-color-scheme:dark){
   .holiday{
-    --snow:#ece1ce;
+    --snow:#ece1ce;--snow-edge:transparent;
     background:radial-gradient(ellipse at 50% 40%,rgba(149,116,71,.12),transparent 64%),
       linear-gradient(160deg,#24201d,#191613 78%,#211c19);
   }
@@ -950,10 +950,16 @@ var certificatePositions = [
   [22,77], [50,76], [78,78]
 ];
 
+function positionCertificate(button, position){
+  button.style.setProperty("--x", position[0] + "%");
+  button.style.setProperty("--y", position[1] + "%");
+}
+
 function renderCells(g){
   var board = boards[g], box = board.box;
   box.innerHTML = "";
   box.className = "cells";
+  if(g === "tree") board.positions = certificatePositions.slice();
   for(var k=0;k<CELLS;k++){
     (function(k){
       var b = document.createElement("button");
@@ -966,9 +972,7 @@ function renderCells(g){
       b.setAttribute("aria-label", board.label + " " + (k+1));
       var face = '<span class="q">?</span>';
       if(g === "tree"){
-        var position = certificatePositions[k];
-        b.style.setProperty("--x", position[0] + "%");
-        b.style.setProperty("--y", position[1] + "%");
+        positionCertificate(b, board.positions[k]);
         b.style.setProperty("--nudge-delay", (k * .85) + "s");
         b.innerHTML = '<span class="certificate" aria-hidden="true"><b>KOKO</b>Сертификат</span>';
       }else{
@@ -1027,7 +1031,7 @@ function pickRandom(g){
   if(board.busy) return;
   setBusy(board, true);
   lockUi(true);
-  var cells = board.box.children, cur = -1, step = 0, STEPS = g === "tree" ? (reducedMotion.matches ? 1 : 8) : 14;
+  var cells = board.box.children, cur = -1, step = 0, STEPS = g === "tree" ? (reducedMotion.matches ? 1 : 11) : 14;
   (function hop(){
     if(cur >= 0) cells[cur].classList.remove("hl");
     if(step === STEPS){ setBusy(board, false); openCell(g, cur); return; }
@@ -1045,8 +1049,32 @@ function shuffleCells(g){
   var board = boards[g], box = board.box;
   board.result.classList.remove("show");
   if(g === "tree"){
-    resetCells(g);
-    box.children[board.lastCell].focus({preventScroll:true});
+    lockUi(true);
+    box.children[board.lastCell].classList.remove("open");
+    box.classList.remove("done");
+    // Sattolo's shuffle moves every certificate to a different branch.
+    for(var i=board.positions.length-1;i>0;i--){
+      var j = Math.floor(Math.random()*i), position = board.positions[i];
+      board.positions[i] = board.positions[j];
+      board.positions[j] = position;
+    }
+    var animate = !reducedMotion.matches;
+    if(animate){
+      box.classList.add("shuffling");
+      void box.offsetWidth;
+    }
+    board.positions.forEach(function(position, index){
+      positionCertificate(box.children[index], position);
+    });
+    function finish(){
+      box.classList.remove("shuffling");
+      for(var k=0;k<CELLS;k++) box.children[k].disabled = false;
+      setBusy(board, false);
+      lockUi(false);
+      box.children[board.lastCell].focus({preventScroll:true});
+    }
+    if(animate) board.shuffleTimer = setTimeout(finish, 720);
+    else finish();
     return;
   }
   for(var k=0;k<box.children.length;k++) box.children[k].classList.remove("open");
@@ -1076,17 +1104,23 @@ var snowWidth, snowHeight;
 var crystalStamp = document.createElement("canvas");
 crystalStamp.width = crystalStamp.height = 40;
 var crystal = crystalStamp.getContext("2d");
-crystal.translate(20,20);
-crystal.strokeStyle = "#fffaf1";
-crystal.lineWidth = 2;
-crystal.shadowColor = "#947654";
-crystal.shadowBlur = 2;
-for(var arm=0;arm<6;arm++){
-  crystal.rotate(Math.PI/3);
+function paintCrystal(edge){
+  crystal.clearRect(0,0,40,40);
+  crystal.save();
+  crystal.translate(20,20);
   crystal.beginPath();
-  crystal.moveTo(0,0); crystal.lineTo(0,-18);
-  crystal.moveTo(-5,-13); crystal.lineTo(0,-8); crystal.lineTo(5,-13);
+  for(var arm=0;arm<6;arm++){
+    crystal.rotate(Math.PI/3);
+    crystal.moveTo(0,0); crystal.lineTo(0,-17);
+    crystal.moveTo(-5,-12); crystal.lineTo(0,-8); crystal.lineTo(5,-12);
+  }
+  crystal.strokeStyle = edge;
+  crystal.lineWidth = 4;
   crystal.stroke();
+  crystal.strokeStyle = "#fffaf1";
+  crystal.lineWidth = 2;
+  crystal.stroke();
+  crystal.restore();
 }
 
 function drawSnow(time){
@@ -1105,6 +1139,7 @@ function drawSnow(time){
     } else {
       snowContext.beginPath();
       snowContext.arc(x, flake.y, flake.radius, 0, 2*Math.PI);
+      snowContext.stroke();
       snowContext.fill();
     }
     flake.y += flake.speed*elapsed;
@@ -1122,7 +1157,11 @@ function updateSnow(){
   snow.width = Math.round(snowWidth*ratio);
   snow.height = Math.round(snowHeight*ratio);
   snowContext.scale(ratio, ratio);
-  snowContext.fillStyle = getComputedStyle(snow).getPropertyValue("--snow");
+  var theme = getComputedStyle(snow);
+  snowContext.fillStyle = theme.getPropertyValue("--snow");
+  snowContext.strokeStyle = theme.getPropertyValue("--snow-edge");
+  snowContext.lineWidth = .85;
+  paintCrystal(snowContext.strokeStyle);
   var count = Math.min(310, Math.max(115, Math.round(snowWidth*snowHeight/3800)));
   flakes = Array.from({length:count}, function(){
     var depth = Math.random(), isCrystal = Math.random() < .31;
@@ -1346,6 +1385,7 @@ holidayAudio.addEventListener("pause", renderMusicButton);
 document.addEventListener("visibilitychange", updateSnow);
 window.addEventListener("resize", updateSnow);
 reducedMotion.addEventListener("change", updateSnow);
+matchMedia("(prefers-color-scheme: dark)").addEventListener("change", updateSnow);
 $("spinBtn").addEventListener("click", spin);
 $("result").addEventListener("click", hideResult);
 Object.keys(boards).forEach(function(g){
