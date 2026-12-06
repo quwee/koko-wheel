@@ -289,7 +289,12 @@ button,input,select{font:inherit;color:inherit}
 .tree-board .cell:is(.hl,.open) .certificate{transform:scale(1.14);animation:none}
 .tree-board .cell.hl .certificate{transform:scale(1.19);transition-duration:.16s}
 @media(prefers-reduced-motion:no-preference){
+  .tree-board .cell.hl .certificate{animation:ticket-hop .2s ease-out}
   .tree-board .cell.random-winner .certificate{animation:ticket-winner 1.06s ease-in-out both}
+}
+@keyframes ticket-hop{
+  35%{rotate:-2.5deg}
+  68%{rotate:1.5deg}
 }
 @keyframes ticket-winner{
   0%{transform:scale(1.19)}
@@ -1046,16 +1051,27 @@ function pickRandom(g){
   if(board.busy) return;
   setBusy(board, true);
   lockUi(true);
-  var cells = board.box.children, cur = -1, step = 0, STEPS = g === "tree" ? (reducedMotion.matches ? 1 : 9) : 14;
+  var cells = board.box.children, cur = -1, step = 0;
+  var isTree = g === "tree", steps = isTree && reducedMotion.matches ? 1 : 14;
+  var remaining = [];
   (function hop(){
     if(cur >= 0) cells[cur].classList.remove("hl");
-    if(step === STEPS){ setBusy(board, false); openCell(g, cur, true); return; }
+    if(step === steps){ setBusy(board, false); openCell(g, cur, true); return; }
     var nxt;
-    do { nxt = Math.floor(Math.random()*CELLS); } while(nxt === cur);
+    if(isTree){
+      if(!remaining.length){
+        for(var i=0;i<cells.length;i++) remaining.push(i);
+      }
+      var nextIndex;
+      do { nextIndex = Math.floor(Math.random()*remaining.length); } while(remaining[nextIndex] === cur);
+      nxt = remaining.splice(nextIndex, 1)[0];
+    }else{
+      do { nxt = Math.floor(Math.random()*CELLS); } while(nxt === cur);
+    }
     cur = nxt;
     cells[cur].classList.add("hl");
     step++;
-    var delay = g === "tree" ? (reducedMotion.matches ? 0 : 205 + step*step*2) : 50 + step*step*1.6;
+    var delay = isTree ? (steps === 1 ? 0 : 205 + 155*Math.pow(step/steps,3)) : 50 + step*step*1.6;
     setTimeout(hop, delay);
   })();
 }
