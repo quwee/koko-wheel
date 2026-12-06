@@ -123,22 +123,19 @@ button,input,select{font:inherit;color:inherit}
   box-shadow:0 6px 14px rgba(166,124,66,.3), 0 0 0 1px rgba(255,255,255,.45) inset;
 }
 .tabs button:disabled{cursor:default}
-.game-picker{position:relative;z-index:5;max-width:390px;margin:18px auto 0;text-align:center}
+.game-picker{z-index:5}
 .game-picker-toggle{
-  display:inline-flex;align-items:center;justify-content:center;min-height:44px;
-  padding:8px 18px;border:1px solid var(--line);border-radius:999px;cursor:pointer;
-  background:var(--card);color:var(--gold-dk);
-  font-size:13px;font-weight:700;letter-spacing:.09em;text-transform:uppercase;
+  min-height:44px;padding:5px 14px;border:0;border-radius:16px;
+  background:transparent;cursor:pointer;
 }
-.game-picker-toggle:disabled{cursor:default;opacity:.65}
+.game-picker-toggle:disabled{cursor:default}
 @media(hover:hover){
-  .game-picker-toggle:enabled:hover,.game-picker .tabs button:enabled:not(.on):hover{
-    background:var(--sand);color:var(--ink);
-  }
+  .game-picker-toggle:enabled:hover{background:var(--card)}
+  .game-picker .tabs button:enabled:not(.on):hover{background:var(--sand);color:var(--ink)}
 }
 .game-picker .tabs{
-  position:absolute;inset:calc(100% + 7px) 0 auto;margin:0;background:var(--milk);
-  box-shadow:var(--shadow);
+  position:absolute;inset:calc(100% + 8px) 0 auto;width:min(100%,390px);margin:0 auto;
+  background:var(--milk);box-shadow:var(--shadow);
 }
 .game-picker .tabs[hidden]{display:none}
 .game-picker .tabs button{min-height:44px}
@@ -244,8 +241,8 @@ button,input,select{font:inherit;color:inherit}
 .holiday-hat::before{inset:auto -2px -2px 1px;height:5px;border-radius:5px}
 .holiday-hat::after{left:-5px;top:4px;width:7px;height:7px;border-radius:50%}
 .tree-board{
-  position:relative;isolation:isolate;width:min(100%,460px);aspect-ratio:4/5;touch-action:pan-y;container-type:inline-size;
-  margin:16px auto 0;
+  position:relative;isolation:isolate;width:min(calc(100% + 12px),480px);aspect-ratio:4/5;touch-action:pan-y;container-type:inline-size;
+  margin:16px max(-6px,calc((100% - 480px) / 2)) 0;
 }
 .tree-board::before{
   content:"";position:absolute;inset:2% 0 0;z-index:-1;pointer-events:none;
@@ -386,6 +383,10 @@ button,input,select{font:inherit;color:inherit}
   transition:transform .12s ease, box-shadow .12s ease, opacity .2s;
 }
 .spin.pick-random{margin-top:12px}
+#treePickBtn{
+  width:min(100%,264px);min-height:44px;margin-inline:auto;
+  padding:12px 16px;font-size:15px;
+}
 .spin:active{transform:translateY(2px);box-shadow:0 6px 14px rgba(166,124,66,.3)}
 .spin:disabled{opacity:.5;cursor:default;transform:none}
 
@@ -466,24 +467,22 @@ input[type=radio]{width:20px;height:20px;accent-color:var(--gold-dk)}
   }
   .main-cols:has(#game-wheel.active) .stage,.main-cols .card{margin-top:0}
   #game-tree{
-    width:min(100%,clamp(340px,calc((100svh - 238px) * .8),640px));
+    width:min(100%,clamp(340px,calc((100svh - 185px) * .8),680px));
     margin-inline:auto;
   }
-  .tree-board{width:100%}
+  .tree-board{width:100%;margin-inline:auto}
 }
 
 @media (orientation:landscape) and (max-height:560px){
   #screen-main{--square-size:clamp(190px,calc(100svh - 146px),414px)}
-  .game-picker{margin-top:8px}
   .main-cols:has(#game-wheel.active),.stage,.board,.tree-board{margin-top:10px}
 }
 @media (min-width:580px) and (orientation:landscape) and (max-height:560px){
   #game-tree.active{
-    --tree-size:clamp(200px,calc((100svh - 115px) * .8),350px);
+    --tree-size:clamp(200px,calc((100svh - 100px) * .8),360px);
     display:grid;width:100%;grid-template-columns:minmax(0,var(--tree-size)) minmax(170px,240px);
     align-items:center;justify-content:center;gap:clamp(16px,4vw,44px);
   }
-  #game-tree .spin{font-size:clamp(14px,2vw,16px);padding-inline:12px}
 }
 </style>
 </head>
@@ -503,28 +502,24 @@ input[type=radio]{width:20px;height:20px;accent-color:var(--gold-dk)}
   <canvas class="holiday-snow" id="holidaySnow" aria-hidden="true"></canvas>
   <audio id="holidayAudio" src="holiday-music.mp3?v=2" loop preload="none"></audio>
   <div class="wrap">
-    <div class="topbar">
+    <div class="topbar game-picker" id="gamePicker">
       <button type="button" class="holiday-music" id="holidayMusic" aria-label="Фоновая музыка" aria-pressed="false" title="Включить Jingle Bells">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
           <path d="M9 18V5l11-2v13M9 18a3 2 0 1 1-6 0 3 2 0 0 1 6 0ZM20 16a3 2 0 1 1-6 0 3 2 0 0 1 6 0Z"/>
           <path d="m3 3 18 18"/>
         </svg>
       </button>
-      <div>
-        <div class="logo">
+      <button type="button" class="game-picker-toggle" id="gamePickerToggle"
+        aria-expanded="false" aria-controls="gameTabs" aria-label="KOKO, выбор игры" title="Выбрать игру">
+        <span class="logo">
           <svg class="mark" aria-hidden="true"><use href="#koko-mark"/></svg>
           <span class="word">KOKO<span class="holiday-hat" aria-hidden="true"></span></span>
-        </div>
+        </span>
         <span class="sub">” ÖZIŃDI SÜI ”</span>
-      </div>
+      </button>
       <button class="staff-btn" id="staffBtn" aria-label="Настройки сотрудника">
         <svg aria-hidden="true"><use href="#koko-mark"/></svg>
       </button>
-    </div>
-
-    <div class="game-picker" id="gamePicker">
-      <button type="button" class="game-picker-toggle" id="gamePickerToggle"
-        aria-expanded="false" aria-controls="gameTabs" title="Выбрать игру">Новый год</button>
       <div class="tabs" id="gameTabs" hidden>
         <button type="button" data-g="wheel">Колесо</button>
         <button type="button" data-g="slots">Ячейки</button>
@@ -1242,7 +1237,6 @@ function setGame(g){
   var b = $("gameTabs").getElementsByTagName("button");
   for(var i=0;i<b.length;i++){
     var selected = b[i].getAttribute("data-g") === g;
-    if(selected) $("gamePickerToggle").textContent = b[i].textContent;
     b[i].classList.toggle("on", selected);
     b[i].setAttribute("aria-pressed", String(selected));
   }
