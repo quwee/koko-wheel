@@ -207,10 +207,10 @@ button,input,select{font:inherit;color:inherit}
 
 /* ---------- новогодняя ёлка ---------- */
 .holiday{
-  --snow:#fffdfa;--snow-edge:rgba(95,72,48,.63);
+  --snow:#fffdfa;--snow-edge:rgba(100,76,53,.78);
   position:relative;isolation:isolate;min-height:100vh;
   background:radial-gradient(ellipse at 50% 36%,rgba(255,248,237,.18),transparent 68%),
-    linear-gradient(170deg,#d8c6b1,#e4d4c1 58%,#d6c1a7);
+    linear-gradient(170deg,#e0ceba,#ebdccb 58%,#dec9b0);
 }
 .holiday-snow,.holiday-hat,.holiday-music{display:none}
 .holiday .wrap{position:relative;z-index:3}
@@ -1130,7 +1130,7 @@ var snowWidth, snowHeight;
 var crystalStamp = document.createElement("canvas");
 crystalStamp.width = crystalStamp.height = 40;
 var crystal = crystalStamp.getContext("2d");
-function paintCrystal(edge){
+function paintCrystal(edge, lightSnow){
   crystal.clearRect(0,0,40,40);
   crystal.save();
   crystal.translate(20,20);
@@ -1141,7 +1141,7 @@ function paintCrystal(edge){
     crystal.moveTo(-5,-12); crystal.lineTo(0,-8); crystal.lineTo(5,-12);
   }
   crystal.strokeStyle = edge;
-  crystal.lineWidth = 4;
+  crystal.lineWidth = lightSnow ? 5 : 4;
   crystal.stroke();
   crystal.strokeStyle = "#fffaf1";
   crystal.lineWidth = 2;
@@ -1187,9 +1187,10 @@ function updateSnow(){
   snowContext.fillStyle = theme.getPropertyValue("--snow");
   var edge = theme.getPropertyValue("--snow-edge").trim(), lightSnow = edge !== "transparent";
   snowContext.strokeStyle = edge;
-  snowContext.lineWidth = .85;
-  paintCrystal(snowContext.strokeStyle);
+  snowContext.lineWidth = lightSnow ? 1.15 : .85;
+  paintCrystal(snowContext.strokeStyle, lightSnow);
   var count = Math.min(310, Math.max(115, Math.round(snowWidth*snowHeight/3800)));
+  if(lightSnow) count = Math.round(count * 1.2);
   flakes = Array.from({length:count}, function(){
     var depth = Math.random(), isCrystal = Math.random() < .31;
     return {
