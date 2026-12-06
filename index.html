@@ -287,17 +287,18 @@ button,input,select{font:inherit;color:inherit}
   .tree-board .cell:enabled:hover .certificate{transform:scale(1.07)}
 }
 .tree-board .cell:is(.hl,.open) .certificate{transform:scale(1.14);animation:none}
-.tree-board .cell.hl .certificate{transform:scale(1.19);transition-duration:.12s}
+.tree-board .cell.hl .certificate{transform:scale(1.19);transition-duration:.16s}
 @media(prefers-reduced-motion:no-preference){
-  .tree-board .cell.random-winner .certificate{animation:ticket-winner .74s ease-in-out both}
+  .tree-board .cell.random-winner .certificate{animation:ticket-winner 1.06s ease-in-out both}
 }
 @keyframes ticket-winner{
   0%{transform:scale(1.19)}
-  22%{transform:scale(1.27) rotate(-5deg)}
-  36%{transform:scale(1.27) rotate(4deg)}
-  50%{transform:scale(1.27) rotate(-3deg)}
-  64%{transform:scale(1.27) rotate(1.5deg)}
-  78%,100%{transform:scale(1.27)}
+  18%{transform:scale(1.27) rotate(-5deg)}
+  33%{transform:scale(1.27) rotate(4deg)}
+  47%{transform:scale(1.27) rotate(-3deg)}
+  60%{transform:scale(1.27) rotate(2deg)}
+  72%{transform:scale(1.27) rotate(-1deg)}
+  84%,100%{transform:scale(1.27)}
 }
 @media(prefers-reduced-motion:no-preference){
   .tree-board .cells:not(.done,.shuffling) .cell:not(.hl,:hover,:focus-visible) .certificate{
@@ -1036,7 +1037,7 @@ function openCell(g, k, pickedRandomly){
     board.result.classList.add("show");
     if(g === "tree") board.result.focus({preventScroll:true});
     lockUi(false);
-  }, g === "tree" ? (reducedMotion.matches ? 0 : (animateWinner ? 780 : 420)) : 1400);
+  }, g === "tree" ? (reducedMotion.matches ? 0 : (animateWinner ? 1110 : 420)) : 1400);
 }
 
 // «Выбрать наугад»: подсветка прыгает по ячейкам, замедляясь, и останавливается на одной
@@ -1054,7 +1055,7 @@ function pickRandom(g){
     cur = nxt;
     cells[cur].classList.add("hl");
     step++;
-    var delay = g === "tree" ? (reducedMotion.matches ? 0 : 130 + step*step*2.5) : 50 + step*step*1.6;
+    var delay = g === "tree" ? (reducedMotion.matches ? 0 : 205 + step*step*2) : 50 + step*step*1.6;
     setTimeout(hop, delay);
   })();
 }
