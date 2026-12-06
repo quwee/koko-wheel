@@ -287,6 +287,18 @@ button,input,select{font:inherit;color:inherit}
   .tree-board .cell:enabled:hover .certificate{transform:scale(1.07)}
 }
 .tree-board .cell:is(.hl,.open) .certificate{transform:scale(1.14);animation:none}
+.tree-board .cell.hl .certificate{transform:scale(1.19);transition-duration:.12s}
+@media(prefers-reduced-motion:no-preference){
+  .tree-board .cell.random-winner .certificate{animation:ticket-winner .74s ease-in-out both}
+}
+@keyframes ticket-winner{
+  0%{transform:scale(1.19)}
+  22%{transform:scale(1.27) rotate(-5deg)}
+  36%{transform:scale(1.27) rotate(4deg)}
+  50%{transform:scale(1.27) rotate(-3deg)}
+  64%{transform:scale(1.27) rotate(1.5deg)}
+  78%,100%{transform:scale(1.27)}
+}
 @media(prefers-reduced-motion:no-preference){
   .tree-board .cells:not(.done,.shuffling) .cell:not(.hl,:hover,:focus-visible) .certificate{
     animation:ticket-nudge 8s var(--nudge-delay) ease-in-out infinite;
@@ -990,7 +1002,7 @@ function setBusy(board, on){
   board.pick.disabled = on;
 }
 
-function openCell(g, k){
+function openCell(g, k, pickedRandomly){
   var board = boards[g];
   if(board.busy) return;
   setBusy(board, true);
@@ -1012,6 +1024,8 @@ function openCell(g, k){
       rv.style.fontSize = (fs - 1) + "px";
   }
   btn.classList.add("open");
+  var animateWinner = g === "tree" && pickedRandomly && !reducedMotion.matches;
+  if(animateWinner) btn.classList.add("random-winner");
   board.box.classList.add("done");
   if(g === "tree"){
     for(var i=0;i<CELLS;i++) board.box.children[i].disabled = true;
@@ -1022,7 +1036,7 @@ function openCell(g, k){
     board.result.classList.add("show");
     if(g === "tree") board.result.focus({preventScroll:true});
     lockUi(false);
-  }, g === "tree" ? (reducedMotion.matches ? 0 : 420) : 1400);
+  }, g === "tree" ? (reducedMotion.matches ? 0 : (animateWinner ? 780 : 420)) : 1400);
 }
 
 // «Выбрать наугад»: подсветка прыгает по ячейкам, замедляясь, и останавливается на одной
@@ -1031,16 +1045,17 @@ function pickRandom(g){
   if(board.busy) return;
   setBusy(board, true);
   lockUi(true);
-  var cells = board.box.children, cur = -1, step = 0, STEPS = g === "tree" ? (reducedMotion.matches ? 1 : 11) : 14;
+  var cells = board.box.children, cur = -1, step = 0, STEPS = g === "tree" ? (reducedMotion.matches ? 1 : 9) : 14;
   (function hop(){
     if(cur >= 0) cells[cur].classList.remove("hl");
-    if(step === STEPS){ setBusy(board, false); openCell(g, cur); return; }
+    if(step === STEPS){ setBusy(board, false); openCell(g, cur, true); return; }
     var nxt;
     do { nxt = Math.floor(Math.random()*CELLS); } while(nxt === cur);
     cur = nxt;
     cells[cur].classList.add("hl");
     step++;
-    setTimeout(hop, 50 + step*step*1.6);
+    var delay = g === "tree" ? (reducedMotion.matches ? 0 : 130 + step*step*2.5) : 50 + step*step*1.6;
+    setTimeout(hop, delay);
   })();
 }
 
@@ -1050,7 +1065,7 @@ function shuffleCells(g){
   board.result.classList.remove("show");
   if(g === "tree"){
     lockUi(true);
-    box.children[board.lastCell].classList.remove("open");
+    box.children[board.lastCell].classList.remove("open", "random-winner");
     box.classList.remove("done");
     // Sattolo's shuffle moves every certificate to a different branch.
     for(var i=board.positions.length-1;i>0;i--){
