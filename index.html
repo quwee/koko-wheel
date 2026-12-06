@@ -210,16 +210,15 @@ button,input,select{font:inherit;color:inherit}
 
 /* ---------- новогодняя ёлка ---------- */
 .holiday{
-  --snow:#fffdfa;--snow-edge:rgba(128,105,81,.65);
+  --snow:#fffdfa;--snow-edge:rgba(95,72,48,.63);
   position:relative;isolation:isolate;min-height:100vh;
-  background:radial-gradient(ellipse at 50% 36%,rgba(255,253,249,.42),transparent 70%),
-    linear-gradient(170deg,#e8ddd0,transparent 66%,#f3eade);
+  background:radial-gradient(ellipse at 50% 36%,rgba(255,248,237,.18),transparent 68%),
+    linear-gradient(170deg,#d8c6b1,#e4d4c1 58%,#d6c1a7);
 }
 .holiday-snow,.holiday-hat,.holiday-music{display:none}
 .holiday .wrap{position:relative;z-index:3}
 .holiday .holiday-snow{
   display:block;position:fixed;inset:0;width:100%;height:100%;z-index:2;pointer-events:none;
-  opacity:.8;
 }
 .holiday .holiday-music{
   position:absolute;left:0;display:grid;place-items:center;width:44px;height:44px;
@@ -331,7 +330,7 @@ button,input,select{font:inherit;color:inherit}
     background:radial-gradient(ellipse at 50% 40%,rgba(149,116,71,.12),transparent 64%),
       linear-gradient(160deg,#24201d,#191613 78%,#211c19);
   }
-  .holiday-snow{opacity:.64}
+  .holiday .holiday-snow{opacity:.8}
 }
 .pointer{
   position:absolute;left:50%;top:-10px;transform:translateX(-50%);
@@ -1191,7 +1190,8 @@ function updateSnow(){
   snowContext.scale(ratio, ratio);
   var theme = getComputedStyle(snow);
   snowContext.fillStyle = theme.getPropertyValue("--snow");
-  snowContext.strokeStyle = theme.getPropertyValue("--snow-edge");
+  var edge = theme.getPropertyValue("--snow-edge").trim(), lightSnow = edge !== "transparent";
+  snowContext.strokeStyle = edge;
   snowContext.lineWidth = .85;
   paintCrystal(snowContext.strokeStyle);
   var count = Math.min(310, Math.max(115, Math.round(snowWidth*snowHeight/3800)));
@@ -1199,8 +1199,8 @@ function updateSnow(){
     var depth = Math.random(), isCrystal = Math.random() < .31;
     return {
       x:Math.random()*snowWidth, y:Math.random()*snowHeight, phase:Math.random()*Math.PI*2,
-      crystal:isCrystal, radius:isCrystal ? 3+depth*6 : .7+depth*1.65,
-      speed:16+depth*48, opacity:.38+depth*.49
+      crystal:isCrystal, radius:isCrystal ? (lightSnow ? 4 : 3)+depth*6 : .7+depth*1.65,
+      speed:16+depth*48, opacity:lightSnow ? .53+depth*.44 : .38+depth*.49
     };
   });
   lastSnowFrame = performance.now();
