@@ -209,8 +209,8 @@ button,input,select{font:inherit;color:inherit}
 .holiday{
   --snow:#fffdfa;--snow-edge:rgba(100,76,53,.78);
   position:relative;isolation:isolate;min-height:100vh;
-  background:radial-gradient(ellipse at 50% 36%,rgba(255,248,237,.18),transparent 68%),
-    linear-gradient(170deg,#e0ceba,#ebdccb 58%,#dec9b0);
+  background:radial-gradient(ellipse at 50% 20%,#fffdf8,rgba(255,251,242,.7) 30%,transparent 70%),
+    linear-gradient(158deg,#eaddcd,#f5ede2 60%,#e7d8c6);
 }
 .holiday-snow,.holiday-hat,.holiday-music{display:none}
 .holiday .wrap{position:relative;z-index:3}
@@ -257,6 +257,7 @@ button,input,select{font:inherit;color:inherit}
   animation:none;transition:none;perspective:none;
 }
 .tree-board .cells.shuffling .cell{transition:left .7s cubic-bezier(.3,.08,.25,1),top .7s cubic-bezier(.3,.08,.25,1)}
+.tree-board .cell:disabled,.game:has(.result.show) .spin:disabled{pointer-events:none}
 .tree-board .cell:focus{outline:none}
 .tree-board .cell:focus-visible .certificate{box-shadow:0 0 0 2px #fff2ca,0 0 0 4px #3b2a14}
 .tree-board .cell:is(.hl,.open){z-index:2}
